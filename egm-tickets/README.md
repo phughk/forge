@@ -13,6 +13,13 @@ The tickets come from one large request that was split because it covers several
 | 05 | [Grid draft](05-grid-draft.md) | New mode |
 | 06 | [List-based draft](06-list-draft.md) | New mode, needs a real-time decision |
 | 07 | [Auction draft](07-auction-draft.md) | New mode, needs an AI valuation decision |
+| 10 | [Custom booster types and presets](10-custom-booster-types.md) | Tabled from 01; needs the pack rows first |
+| 11 | [Per-pack pick counts](11-pick-rules-per-pack.md) | Tabled from 01; reworks `DoublePick`, touches the network host |
+| 12 | [Pod size and mixed rows](12-pod-size-and-mixed-rows.md) | Tabled from 01; do with or right after 01 |
+| 13 | [Mobile setup screen](13-mobile-setup-screen.md) | Tabled from 01; desktop ships first |
+| 14 | [Network, Quest and Adventure callers](14-network-quest-adventure-callers.md) | Tabled from 01; old factories stay as adapters until then |
+
+Tickets 08 and 09 are raw notes, not yet written as prompts.
 
 ## Questions asked but not yet answered
 
