@@ -81,9 +81,11 @@ public class FDeckEditor extends TabPageScreen<FDeckEditor> {
             return deckFormat != null && deckFormat.hasCommander();
         }
         public boolean allowsCardReplacement() { return hasInfiniteCardPool() || usePlayerInventory(); }
+        /** Whether the Add basic lands dialog offers every land style, not only the deck's own set. */
+        public boolean allowsAnyBasicLandStyle() { return hasInfiniteCardPool(); }
 
         public List<CardEdition> getBasicLandSets(Deck currentDeck) {
-            if(hasInfiniteCardPool())
+            if(allowsAnyBasicLandStyle())
                 return FModel.getMagicDb().getSortedEditions().stream().filter(CardEdition::hasBasicLands).collect(Collectors.toList());
             return List.of(DeckProxy.getDefaultLandSet(currentDeck));
         }
@@ -339,8 +341,11 @@ public class FDeckEditor extends TabPageScreen<FDeckEditor> {
     public static DeckEditorConfig EditorConfigNetworkEventPool = new GameTypeDeckEditorConfig(GameType.Sealed,
             new FileDeckController<>(FModel.getDecks().getNetworkEventDecks(), Deck::new, null))
             .setSideboardConfig(ItemManagerConfig.SEALED_POOL);
+    /** Winston decks may take any number of basic lands in any style, like the adventure editor but without its style limit. */
     public static DeckEditorConfig EditorConfigWinston = new GameTypeDeckEditorConfig(GameType.Winston,
-            new FileDeckGroupController(FModel.getDecks().getWinston(), DeckGroup::new, null));
+            new FileDeckGroupController(FModel.getDecks().getWinston(), DeckGroup::new, null)) {
+        @Override public boolean allowsAnyBasicLandStyle() { return true; }
+    };
     public static DeckEditorConfig EditorConfigCommander = new GameTypeDeckEditorConfig(GameType.Commander,
             new FileDeckController<>(FModel.getDecks().getCommander(), Deck::new, DeckPreferences::setCommanderDeck));
     public static DeckEditorConfig EditorConfigOathbreaker = new GameTypeDeckEditorConfig(GameType.Oathbreaker,
@@ -674,7 +679,7 @@ public class FDeckEditor extends TabPageScreen<FDeckEditor> {
         CardEdition defaultLandSet = allowedLandSets.get(0);
         List<CardEdition> finalAllowedLandSets = allowedLandSets;
         FThreads.invokeInEdtNowOrLater(() -> {
-            AddBasicLandsDialog dialog = new AddBasicLandsDialog(deck, defaultLandSet, this::addChosenBasicLands, editorConfig.hasInfiniteCardPool() ? null : finalAllowedLandSets); //Null allows any lands to be selected
+            AddBasicLandsDialog dialog = new AddBasicLandsDialog(deck, defaultLandSet, this::addChosenBasicLands, editorConfig.allowsAnyBasicLandStyle() ? null : finalAllowedLandSets); //Null allows any lands to be selected
             dialog.show();
 
         });

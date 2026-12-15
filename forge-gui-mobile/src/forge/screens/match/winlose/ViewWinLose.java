@@ -118,7 +118,7 @@ public class ViewWinLose extends FOverlay implements IWinLoseView<FButton> {
         case AdventureEvent:
             control = new AdventureWinLose(this, game0);
             break;
-        case Draft, CommanderDraft, Sealed:
+        case Draft, CommanderDraft, Sealed, Winston:
             if (!FModel.getLimitedMatch().isGauntletRound(game0)) {
                 break;
             }
