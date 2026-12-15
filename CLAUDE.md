@@ -14,6 +14,7 @@ mvn -B clean test                                      # what CI runs (under Xvf
 mvn -pl forge-gui-desktop -am test -Dtest=ClassName -Dsurefire.failIfNoSpecifiedTests=false   # one class (ClassName#method for one method)
 ```
 
+- `install-local.sh` builds and syncs the desktop and adventure jars into a local install (edit `INSTALL_DIR` in it). `install-local-android.sh` builds a self-signed optimised dev APK and adb-installs it, `--desktop` runs both. Android needs a JDK 17 to 23.
 - Tests are TestNG. Almost all live in `forge-gui-desktop/src/test` (game simulation tests extend `BaseGameSimulationTest`); a few are in `forge-game`, `forge-gui`, `forge-gui-mobile` and `forge-launcher`.
 - Checkstyle runs in the `validate` phase and fails the build on unused or redundant imports, test sources included.
 - `CardScriptLinterTest` lints scripts in `forge-gui/res`. CI only fails a PR on card-script lines it changed.
