@@ -10,7 +10,7 @@ Trained models that play games faster than the current simulation-based AI, scal
 2. **2v2** (Two-Headed Giant, see ticket 16).
 3. **4-player free-for-all.** Until this works, a game with more than two players uses the current AI by default, and must not fail.
 
-## Design direction from the first brainstorm (see ticket 15's concepts brief)
+## Design direction from the first brainstorm (2026-12-15, duel-focused)
 
 - The model scores the choices the engine already offers, in one forward pass per decision. It does not emit free-form tokens. This avoids illegal actions and the cost of generating tokens one at a time.
 - A static card encoder (from card script fields, computed once at load) plus a runtime encoder for object and zone state (counters, tapped, attached, controller, zone) and a shared decision head. Identical tokens may be merged into one entry with a count. Whether attention or pooling is used depends on the runtime backend: plain Java handles linear layers, normalisation, pooling and softmax, and ONNX Runtime is needed for attention.
@@ -38,3 +38,23 @@ Trained models that play games faster than the current simulation-based AI, scal
 ## Status
 
 Not started. Waiting for the infrastructure design in ticket 15.
+
+## Background from the original ticket 15
+
+Runtime constraints (already researched):
+
+- Forge is Java 17. Android targets API 35 with `arm64-v8a`, `armeabi-v7a`, `x86` and `x86_64` native libraries. There is also a `forge-gui-ios` module (RoboVM). `forge-ai` has no ML dependency today.
+- **Plain data plus a Java forward pass:** works for small MLPs. No new dependencies or native libraries, works on iOS. Cannot run sequence models or transformers without a lot of hand-written code.
+- **ONNX Runtime:** Java API (`OrtEnvironment.createSession(byte[], SessionOptions)`), artifacts `com.microsoft.onnxruntime:onnxruntime` (desktop) and `onnxruntime-android`. Adds native libraries per ABI, grows the APK, needs ProGuard keep rules for `ai.onnxruntime.**` (`forge-gui-android/proguard.cfg` has none). iOS is unresolved.
+- **GPU:** ONNX Runtime uses the CPU by default. CUDA cannot ship to ordinary players. Android NNAPI varies and is deprecated. Treat any GPU provider as opt-in with a CPU fallback.
+- TensorFlow Lite, PyTorch Mobile, ExecuTorch and DJL were set aside for weak desktop Java or Android support.
+
+Candidate designs from the original ticket:
+
+- **A: opcode-based sequence model.** State serialised into tokens, decisions emitted as tokens. The first review preferred scoring the engine's legal choices over emitting tokens. `llm_spec/dsl_prototype/` is an empty directory in the main checkout.
+- **B: several encoders feeding a decision model** (card, pool, board, hand, stack), joined by shared embeddings, per-situation heads or a pooled vector.
+- **C: hand-picked features into a simple model** (linear, small MLP, gradient-boosted trees), the same shape as the Winston weights.
+
+Feature parity: Java should be the only feature extractor, logs carry the extracted tensors, and a golden test checks exported weights give the same output in Java and PyTorch on fixed inputs within a tolerance (about 1e-5).
+
+The full first-session brief (duel findings, hybrid-search idea, difficulty slider, 4-player fallback) is `concepts_brief_duel_models.md` in the brainstorm workspace and may not be in the repo. The key points are the sections above.

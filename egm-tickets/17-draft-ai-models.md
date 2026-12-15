@@ -45,3 +45,15 @@ Separate models, because the decisions differ:
 ## Status
 
 Not started. Waiting for the infrastructure design in ticket 15.
+
+## Winston considerations (moved from ticket 15, added 2026-12-15 from the Winston brainstorm)
+
+The Winston draft design (see `docs/designs/winston-draft.md`, if present in your checkout) puts a per-seat pile chooser behind a small interface so a model can replace the first heuristic. Things to settle in this ticket's design:
+
+- **The decision is take or pass, for a whole pile.** The input is the visible pile (a list of cards), the seat's pool so far, the deck count and the pile's current size. The output is one number (value of taking against passing), so a model is a scorer that the chooser compares against the expected value of a blind draw. This is a smaller problem than picking one card from a pack.
+- **Hidden information.** The AI may see only its own pool and the face-up pile, never the other piles or the real top of the deck.
+- **A running quality tracker.** The first heuristic keeps a running estimate of what a good pick is in this pool (for example from the card rankings seen so far, or the average rank of what the seat has taken), because a cube of strong cards makes passing on off-colour cards more reasonable. A model could take that tracker as an input feature, or learn it.
+- **Seat count.** Winston runs 2 to 8 seats, so a model must not assume 2. Seats are symmetric except for turn order.
+- **Training data.** The headless Winston engine (events, fixed seed) can play many AI-only drafts quickly. Measure by pool quality, such as the sum of card rankings, or by the win rate of the built decks.
+- **Interface.** Keep `PileChooser`-style calls (`decide(pile, pool, tracker) -> take or pass`) free of any Forge UI types so the implementation can change between Java weights and a different runtime.
+- The Winston seam in the main checkout: `PileChooser` decides take or pass from a `PileView`, a `PickTracker` and the seat's pool, and `HeuristicPileChooser` is the baseline to beat. The review worktree did not contain these classes, so verify.
