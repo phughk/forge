@@ -27,4 +27,8 @@ public interface DraftSetupView {
     void setEditable(boolean editable);
 
     void setChoices(List<String> setCodes, List<String> cubeNames, List<String> blockNames);
+
+    /** Whether rows show their pick count. Winston has no picks, so its controller turns them off. */
+    default void setPicksVisible(boolean visible) {
+    }
 }

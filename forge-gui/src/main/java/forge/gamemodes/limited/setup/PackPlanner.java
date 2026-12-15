@@ -46,6 +46,11 @@ public class PackPlanner {
     }
 
     public PlanResult plan(ResolvedSetup setup, long seed) {
+        return plan(setup, seed, true);
+    }
+
+    /** @param warnAboutLaps false when packs are not passed around, as in Winston */
+    public PlanResult plan(ResolvedSetup setup, long seed, boolean warnAboutLaps) {
         Random random = new Random(seed);
         List<ResolvedRow> rows = setup.rows();
         int pod = setup.pod();
@@ -83,7 +88,7 @@ public class PackPlanner {
         for (Map.Entry<String, List<Integer>> entry : cubeRows.entrySet()) {
             checkCube(entry.getKey(), cubes.get(entry.getKey()), entry.getValue(), pod, setup, problems);
         }
-        for (int i = 0; i < rows.size(); i++) {
+        for (int i = 0; warnAboutLaps && i < rows.size(); i++) {
             warnAboutPackSize(i, rows.get(i), templates[i], cubes, pod, problems);
         }
 

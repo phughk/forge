@@ -157,6 +157,16 @@ public class PackPlannerTest {
     }
 
     @Test
+    public void skipTheLapWarningWhenPacksAreNotPassed() {
+        ResolvedSetup pickTwo = new ResolvedSetup(8, false, List.of(cubeRow("Cube Tutor 720", PickRule.of(2))), null, null,
+                Map.of("Cube Tutor 720", StockMode.EACH_CARD_ONCE));
+        assertTrue(new PackPlanner().plan(pickTwo, SEED, true).hasWarnings());
+        PlanResult winston = new PackPlanner().plan(pickTwo, SEED, false);
+        assertFalse(winston.hasErrors());
+        assertFalse(winston.hasWarnings());
+    }
+
+    @Test
     public void reportEveryProblemTogether() {
         List<ResolvedRow> rows = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
