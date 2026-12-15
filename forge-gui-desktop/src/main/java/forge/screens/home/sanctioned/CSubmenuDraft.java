@@ -5,8 +5,17 @@ import forge.deck.DeckGroup;
 import forge.deck.DeckProxy;
 import forge.game.GameType;
 import forge.gamemodes.limited.LimitedMatch;
+import forge.Singletons;
+import forge.gamemodes.limited.BoosterDraft;
+import forge.gamemodes.limited.setup.DraftSetupController;
 import forge.gamemodes.limited.setup.PackPlanner;
+import forge.gamemodes.limited.setup.PlannedDraft;
 import forge.gamemodes.limited.setup.StaticSetCatalog;
+import forge.gui.framework.FScreen;
+import forge.screens.deckeditor.CDeckEditorUI;
+import forge.screens.deckeditor.controllers.CEditorDraftingProcess;
+import forge.screens.deckeditor.views.VProbabilities;
+import forge.screens.deckeditor.views.VStatistics;
 import forge.gui.SOverlayUtils;
 import forge.gui.UiCommand;
 import forge.gui.framework.ICDoc;
@@ -39,7 +48,7 @@ public enum CSubmenuDraft implements ICDoc {
         fillOpponentComboBox();
     };
 
-    private CDraftSetupPanel setupPanel;
+    private DraftSetupController setupPanel;
 
     private final ActionListener radioAction = e -> fillOpponentComboBox();
 
@@ -56,9 +65,9 @@ public enum CSubmenuDraft implements ICDoc {
 
         view.getLstDecks().setSelectCommand(cmdDeckSelect);
 
-        setupPanel = new CDraftSetupPanel(view.getPnlSetup(), new StaticSetCatalog(), new PackPlanner(),
+        setupPanel = new DraftSetupController(view.getPnlSetup(), new StaticSetCatalog(), new PackPlanner(),
                 CSubmenuDraft::runOnWorker, SwingUtilities::invokeLater, Date::new,
-                () -> System.nanoTime() ^ new SecureRandom().nextLong(), CDraftSetupPanel::startDraft);
+                () -> System.nanoTime() ^ new SecureRandom().nextLong(), CSubmenuDraft::startDraft);
         view.getPnlSetup().setController(setupPanel);
 
         view.getBtnStart().addActionListener(e -> startGame(GameType.Draft));
@@ -159,6 +168,25 @@ public enum CSubmenuDraft implements ICDoc {
 
     private static void runOnWorker(final Runnable task) {
         WORKER.execute(task);
+    }
+
+    /** Opens the drafting screen for a validated plan; false if the draft could not be created. */
+    private static boolean startDraft(final PlannedDraft plan) {
+        final BoosterDraft draft;
+        try {
+            draft = BoosterDraft.createDraft(plan);
+        } catch (final RuntimeException e) {
+            e.printStackTrace();
+            return false;
+        }
+        final CEditorDraftingProcess draftController = new CEditorDraftingProcess(CDeckEditorUI.SINGLETON_INSTANCE.getCDetailPicture());
+        draftController.showGui(draft);
+
+        Singletons.getControl().setCurrentScreen(FScreen.DRAFTING_PROCESS);
+        CDeckEditorUI.SINGLETON_INSTANCE.setEditorController(draftController);
+        VProbabilities.SINGLETON_INSTANCE.getLayoutControl().update();
+        VStatistics.SINGLETON_INSTANCE.getLayoutControl().update();
+        return true;
     }
 
     private void fillOpponentComboBox() {

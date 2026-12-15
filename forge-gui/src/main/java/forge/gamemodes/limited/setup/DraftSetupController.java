@@ -1,25 +1,7 @@
-package forge.screens.home.sanctioned;
+package forge.gamemodes.limited.setup;
 
-import forge.Singletons;
 import forge.card.PickRule;
-import forge.gamemodes.limited.BoosterDraft;
-import forge.gui.framework.FScreen;
-import forge.screens.deckeditor.CDeckEditorUI;
-import forge.screens.deckeditor.controllers.CEditorDraftingProcess;
-import forge.screens.deckeditor.views.VProbabilities;
-import forge.screens.deckeditor.views.VStatistics;
-import forge.gamemodes.limited.setup.BoosterChoice;
-import forge.gamemodes.limited.setup.DraftSetup;
-import forge.gamemodes.limited.setup.PackPlanner;
-import forge.gamemodes.limited.setup.PackSource;
-import forge.gamemodes.limited.setup.PlanResult;
-import forge.gamemodes.limited.setup.PlannedDraft;
-import forge.gamemodes.limited.setup.Problem;
-import forge.gamemodes.limited.setup.ResolvedRow;
-import forge.gamemodes.limited.setup.ResolvedSetup;
-import forge.gamemodes.limited.setup.SetCatalog;
-import forge.gamemodes.limited.setup.StockMode;
-import forge.screens.home.sanctioned.IDraftSetupView.StartState;
+import forge.gamemodes.limited.setup.DraftSetupView.StartState;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -35,8 +17,8 @@ import java.util.function.Supplier;
  * Controller of the draft setup panel. It holds the {@link DraftSetup}, turns view events into
  * model calls, builds the packs on a background worker and starts the draft.
  */
-public class CDraftSetupPanel {
-    private final IDraftSetupView view;
+public class DraftSetupController {
+    private final DraftSetupView view;
     private final SetCatalog catalog;
     private final PackPlanner planner;
     private final Executor worker;
@@ -50,7 +32,7 @@ public class CDraftSetupPanel {
     /** A plan that has only warnings; a second Start click on it starts the draft. */
     private PlannedDraft warnedPlan;
 
-    public CDraftSetupPanel(IDraftSetupView view, SetCatalog catalog, PackPlanner planner, Executor worker,
+    public DraftSetupController(DraftSetupView view, SetCatalog catalog, PackPlanner planner, Executor worker,
                             Executor ui, Supplier<Date> today, LongSupplier seeds, Predicate<PlannedDraft> starter) {
         this.view = view;
         this.catalog = catalog;
@@ -172,7 +154,7 @@ public class CDraftSetupPanel {
         view.showRows(resolved.rows(), options);
         view.showPod(resolved.pod(), !resolved.podIsDefault());
         int packs = resolved.rows().size() * resolved.pod();
-        List<IDraftSetupView.Estimate> estimates = new ArrayList<>();
+        List<DraftSetupView.Estimate> estimates = new ArrayList<>();
         for (java.util.Map.Entry<String, StockMode> stock : setup.stock().entrySet()) {
             if (stock.getValue() != StockMode.EACH_CARD_ONCE) {
                 continue;
@@ -186,7 +168,7 @@ public class CDraftSetupPanel {
             int needed = rows * resolved.pod() * catalog.cubePackSize(stock.getKey());
             int has = catalog.cubeCardCount(stock.getKey());
             if (needed > 0 && has > 0) {
-                estimates.add(new IDraftSetupView.Estimate(stock.getKey(), needed, has));
+                estimates.add(new DraftSetupView.Estimate(stock.getKey(), needed, has));
             }
         }
         view.showTotals(packs, estimates);
@@ -241,24 +223,5 @@ public class CDraftSetupPanel {
         } else {
             view.showState(StartState.IDLE);
         }
-    }
-
-    /** Opens the drafting screen for a validated plan; false if the draft could not be created. */
-    public static boolean startDraft(final PlannedDraft plan) {
-        final BoosterDraft draft;
-        try {
-            draft = BoosterDraft.createDraft(plan);
-        } catch (final RuntimeException e) {
-            e.printStackTrace();
-            return false;
-        }
-        final CEditorDraftingProcess draftController = new CEditorDraftingProcess(CDeckEditorUI.SINGLETON_INSTANCE.getCDetailPicture());
-        draftController.showGui(draft);
-
-        Singletons.getControl().setCurrentScreen(FScreen.DRAFTING_PROCESS);
-        CDeckEditorUI.SINGLETON_INSTANCE.setEditorController(draftController);
-        VProbabilities.SINGLETON_INSTANCE.getLayoutControl().update();
-        VStatistics.SINGLETON_INSTANCE.getLayoutControl().update();
-        return true;
     }
 }

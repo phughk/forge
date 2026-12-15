@@ -1,15 +1,7 @@
-package forge.screens.home.sanctioned;
+package forge.gamemodes.limited.setup;
 
 import forge.card.PickRule;
-import forge.gamemodes.limited.setup.PackPlanner;
-import forge.gamemodes.limited.setup.PackSource;
-import forge.gamemodes.limited.setup.PlanResult;
-import forge.gamemodes.limited.setup.PlannedDraft;
-import forge.gamemodes.limited.setup.Problem;
-import forge.gamemodes.limited.setup.ResolvedRow;
-import forge.gamemodes.limited.setup.ResolvedSetup;
-import forge.gamemodes.limited.setup.SetCatalog;
-import forge.screens.home.sanctioned.IDraftSetupView.StartState;
+import forge.gamemodes.limited.setup.DraftSetupView.StartState;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -23,10 +15,10 @@ import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertTrue;
 
 /** Tests the click path with a fake view: no window, no card database. */
-public class CDraftSetupPanelTest {
+public class DraftSetupControllerShould {
     private static final PlannedDraft PLAN = new PlannedDraft(8, List.of(), List.of(), null, null, "test", 1, List.of());
 
-    private static final class FakeView implements IDraftSetupView {
+    private static final class FakeView implements DraftSetupView {
         final List<StartState> states = new ArrayList<>();
         List<ResolvedRow> rows = List.of();
         List<Problem> problems = List.of();
@@ -91,8 +83,8 @@ public class CDraftSetupPanelTest {
         }
     };
 
-    private CDraftSetupPanel panel() {
-        return new CDraftSetupPanel(view, new FakeCatalog(), planner, worker, Runnable::run, Date::new, () -> 7L, plan -> {
+    private DraftSetupController panel() {
+        return new DraftSetupController(view, new FakeCatalog(), planner, worker, Runnable::run, Date::new, () -> 7L, plan -> {
             started.add(plan);
             return startSucceeds;
         });
@@ -111,7 +103,7 @@ public class CDraftSetupPanelTest {
 
     @Test
     public void showTheDefaultSetupAndStartItWithNoEdits() {
-        CDraftSetupPanel panel = panel();
+        DraftSetupController panel = panel();
         assertEquals(view.rows.size(), 3);
         assertEquals(view.pod, 8);
         panel.onStart();
@@ -122,7 +114,7 @@ public class CDraftSetupPanelTest {
     @Test
     public void showTheProblemsAndNotStartForABadPlan() {
         planner.next = new PlanResult(List.of(new Problem(0, "Common", 10, 3, false, "Fix it.")), null);
-        CDraftSetupPanel panel = panel();
+        DraftSetupController panel = panel();
         panel.onStart();
         assertTrue(started.isEmpty());
         assertEquals(view.problems.size(), 1);
@@ -133,7 +125,7 @@ public class CDraftSetupPanelTest {
     @Test
     public void startOnTheSecondClickWhenThereIsOnlyAWarning() {
         planner.next = new PlanResult(List.of(new Problem(0, "", 17, 14, true, "Packs run out.")), PLAN);
-        CDraftSetupPanel panel = panel();
+        DraftSetupController panel = panel();
         panel.onStart();
         assertTrue(started.isEmpty());
         assertEquals(view.lastState(), StartState.WARNINGS);
@@ -145,7 +137,7 @@ public class CDraftSetupPanelTest {
     @Test
     public void dropTheWarningAckAfterAnEdit() {
         planner.next = new PlanResult(List.of(new Problem(0, "", 17, 14, true, "Packs run out.")), PLAN);
-        CDraftSetupPanel panel = panel();
+        DraftSetupController panel = panel();
         panel.onStart();
         panel.onPodChosen(6);
         assertEquals(view.lastState(), StartState.IDLE);
@@ -156,7 +148,7 @@ public class CDraftSetupPanelTest {
     @Test
     public void refuseEditsAndSecondClicksWhileBuilding() {
         deferWorker = true;
-        CDraftSetupPanel panel = panel();
+        DraftSetupController panel = panel();
         panel.onStart();
         assertEquals(view.lastState(), StartState.BUILDING);
         assertFalse(view.editable);
@@ -175,7 +167,7 @@ public class CDraftSetupPanelTest {
     @Test
     public void keepTheSetupWhenTheDraftCannotStart() {
         startSucceeds = false;
-        CDraftSetupPanel panel = panel();
+        DraftSetupController panel = panel();
         panel.onPodChosen(5);
         panel.onStart();
         assertEquals(started.size(), 1);
@@ -185,7 +177,7 @@ public class CDraftSetupPanelTest {
 
     @Test
     public void fillTheRowsFromABlock() {
-        CDraftSetupPanel panel = panel();
+        DraftSetupController panel = panel();
         panel.onFillBlock("Any");
         assertEquals(view.rows.size(), 3);
         assertEquals(view.rows.get(1).source(), new PackSource.SetSource("BBB"));
@@ -193,7 +185,7 @@ public class CDraftSetupPanelTest {
 
     @Test
     public void showTheStockCubeEstimate() {
-        CDraftSetupPanel panel = panel();
+        DraftSetupController panel = panel();
         panel.onSourceChosen(0, new PackSource.CubeSource("Cube"));
         assertEquals(view.lastEstimates.size(), 1);
         assertEquals(view.lastEstimates.get(0).needed(), 360);
@@ -201,7 +193,7 @@ public class CDraftSetupPanelTest {
 
     @Test
     public void startFreshAfterADraftStarts() {
-        CDraftSetupPanel panel = panel();
+        DraftSetupController panel = panel();
         panel.onPodChosen(5);
         panel.onStart();
         assertEquals(view.pod, 8);
@@ -216,7 +208,7 @@ public class CDraftSetupPanelTest {
                 throw new IllegalStateException("boom");
             }
         };
-        CDraftSetupPanel panel = panel();
+        DraftSetupController panel = panel();
         panel.onStart();
         assertTrue(started.isEmpty());
         assertEquals(view.lastState(), StartState.PROBLEMS);

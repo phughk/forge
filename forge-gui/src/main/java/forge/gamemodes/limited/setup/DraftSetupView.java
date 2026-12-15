@@ -1,12 +1,9 @@
-package forge.screens.home.sanctioned;
-
-import forge.gamemodes.limited.setup.Problem;
-import forge.gamemodes.limited.setup.ResolvedRow;
+package forge.gamemodes.limited.setup;
 
 import java.util.List;
 
-/** What {@link CDraftSetupPanel} needs from a view. Nothing here depends on Swing, so tests use a fake. */
-public interface IDraftSetupView {
+/** What {@link DraftSetupController} needs from a view. Nothing here depends on Swing, so tests use a fake. */
+public interface DraftSetupView {
     /** The state of the Start draft button. */
     enum StartState { IDLE, BUILDING, PROBLEMS, WARNINGS, STARTED }
 

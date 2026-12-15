@@ -410,13 +410,13 @@ public final class FModel {
 
         ForgePreferences.DEV_MODE = getPreferences().getPrefBoolean(FPref.DEV_MODE_ENABLED);
 
-        getMagicDb().setStandardPredicate(getFormats().getStandard().getFilterRules());
-        getMagicDb().setPioneerPredicate(getFormats().getPioneer().getFilterRules());
-        getMagicDb().setModernPredicate(getFormats().getModern().getFilterRules());
-        getMagicDb().setCommanderPredicate(getFormats().get("Commander").getFilterRules());
-        getMagicDb().setOathbreakerPredicate(getFormats().get("Oathbreaker").getFilterRules());
-        getMagicDb().setBrawlPredicate(getFormats().get("Brawl").getFilterRules());
-        GameFormat duelCommander = getFormats().get("Duel Commander");
+        getMagicDb().setStandardPredicate(requireFormat("Standard").getFilterRules());
+        getMagicDb().setPioneerPredicate(requireFormat("Pioneer").getFilterRules());
+        getMagicDb().setModernPredicate(requireFormat("Modern").getFilterRules());
+        getMagicDb().setCommanderPredicate(requireFormat("Commander").getFilterRules());
+        getMagicDb().setOathbreakerPredicate(requireFormat("Oathbreaker").getFilterRules());
+        getMagicDb().setBrawlPredicate(requireFormat("Brawl").getFilterRules());
+        GameFormat duelCommander = requireFormat("Duel Commander");
         getMagicDb().setDuelCommanderPredicate(duelCommander.getFilterRules());
         // isLegalCommander never sees the paper-card filter, so a commander is checked against both lists here
         getMagicDb().setDuelCommanderCommanderPredicate(rules -> !duelCommander.getBannedCardNames().contains(rules.getName())
@@ -630,6 +630,19 @@ public final class FModel {
 
     public static IStorage<QuestWorld> getWorlds() {
         return worlds.get();
+    }
+
+    /** The formats {@link #initialize} looks up by name. The files for them live in {@code res/formats}. */
+    public static final List<String> STARTUP_FORMATS = List.of(
+            "Standard", "Pioneer", "Modern", "Commander", "Oathbreaker", "Brawl", "Duel Commander");
+
+    private static GameFormat requireFormat(final String name) {
+        final GameFormat format = getFormats().get(name);
+        if (format == null) {
+            throw new IllegalStateException("The format \"" + name + "\" is missing from " + ForgeConstants.FORMATS_DATA_DIR
+                    + ". The res folder is probably older than this build: copy res/formats from the same version.");
+        }
+        return format;
     }
 
     public static GameFormat.Collection getFormats() {

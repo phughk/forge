@@ -527,13 +527,9 @@ public class BoosterDraft implements IBoosterDraft {
     public static String picksLabel(PickRule rule) {
         final Localizer localizer = Localizer.getInstance();
         if (rule.equals(PickRule.FIRST_PICK)) {
-            return localizer.getMessage("lblDraftPicksFirst");
+            return localizer.getMessage("lblDraftPickFirst");
         }
-        switch (rule.maxPerPass()) {
-            case 1: return localizer.getMessage("lblDraftPicksOne");
-            case 2: return localizer.getMessage("lblDraftPicksAlways");
-            default: return localizer.getMessage("lblDraftPicksN", rule.maxPerPass());
-        }
+        return localizer.getMessage("lblDraftPickN", rule.maxPerPass());
     }
 
     /** Mark the entry the chosen set specifies, so a player can see what it was designed for. */

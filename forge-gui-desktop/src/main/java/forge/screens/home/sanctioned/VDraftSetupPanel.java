@@ -4,6 +4,8 @@ import forge.card.PickRule;
 import forge.gamemodes.limited.BoosterDraft;
 import forge.gamemodes.limited.setup.BoosterChoice;
 import forge.gamemodes.limited.setup.DraftSetup;
+import forge.gamemodes.limited.setup.DraftSetupController;
+import forge.gamemodes.limited.setup.DraftSetupView;
 import forge.gamemodes.limited.setup.PackSource;
 import forge.gamemodes.limited.setup.Problem;
 import forge.gamemodes.limited.setup.ResolvedRow;
@@ -21,9 +23,9 @@ import java.awt.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Swing view of the draft setup panel. All decisions live in {@link CDraftSetupPanel}. */
+/** Swing view of the draft setup panel. All decisions live in {@link DraftSetupController}. */
 @SuppressWarnings("serial")
-public class VDraftSetupPanel extends JPanel implements IDraftSetupView {
+public class VDraftSetupPanel extends JPanel implements DraftSetupView {
     private static final String CUBE_PREFIX = "Cube: ";
     private static final String BLOCK_PREFIX = "Block: ";
     private static final String GENERIC = "Generic";
@@ -40,7 +42,7 @@ public class VDraftSetupPanel extends JPanel implements IDraftSetupView {
     private final JPanel problemPanel = new JPanel(new MigLayout("insets 0, gap 0, wrap"));
     private final FButton btnStartDraft = new FButton(localizer.getMessage("lblDraftSetupStart"));
 
-    private CDraftSetupPanel controller;
+    private DraftSetupController controller;
     private List<String> setCodes = List.of();
     private boolean editable = true;
     private boolean updating;
@@ -112,7 +114,7 @@ public class VDraftSetupPanel extends JPanel implements IDraftSetupView {
         btnStartDraft.addActionListener(e -> fire(() -> controller.onStart()));
     }
 
-    public void setController(CDraftSetupPanel controller) {
+    public void setController(DraftSetupController controller) {
         this.controller = controller;
     }
 
