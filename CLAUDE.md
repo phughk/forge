@@ -1,4 +1,45 @@
-# Notes for Claude
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Forge is a Java Magic: The Gathering rules engine (a fork of Card-Forge/forge). Remotes: `upstream` is Card-Forge, `origin` is the user's fork. `master` mirrors `upstream/master`; the user's own work lives on `master-edit`.
+
+## Build and test
+
+Needs JDK 17+ and Maven (no wrapper).
+
+```
+mvn -U -B clean -P windows-linux install -DskipTests   # full build (drop -DskipTests to run tests)
+mvn -B clean test                                      # what CI runs (under Xvfb on Linux)
+mvn -pl forge-gui-desktop -am test -Dtest=ClassName -Dsurefire.failIfNoSpecifiedTests=false   # one class (ClassName#method for one method)
+```
+
+- Tests are TestNG. Almost all live in `forge-gui-desktop/src/test` (game simulation tests extend `BaseGameSimulationTest`); a few are in `forge-game`, `forge-gui`, `forge-gui-mobile` and `forge-launcher`.
+- Checkstyle runs in the `validate` phase and fails the build on unused or redundant imports, test sources included.
+- `CardScriptLinterTest` lints scripts in `forge-gui/res`. CI only fails a PR on card-script lines it changed.
+- Shared code also runs on Android, so avoid Java APIs Android lacks (for example `StringBuilder.isEmpty()`).
+- Running the app: `forge-gui-desktop` builds the Swing client (`forge.sh`); `forge-gui-mobile-dev` builds the libGDX desktop launcher (`forge-adventure.sh`). Both are templates under `src/main/config/` that Maven fills into the built jar's folder.
+
+## Architecture
+
+Maven modules, in dependency order:
+
+- `forge-core`: card, deck and edition data, shared utilities.
+- `forge-game`: the rules engine (zones, abilities, triggers, combat, replacement effects).
+- `forge-ai`: computer opponent logic.
+- `forge-gui`: UI-independent game modes (limited, quest, adventure, network play) plus `res/`: card scripts (`res/cardsfolder`), editions, translations.
+- `forge-gui-desktop` (Swing) and `forge-gui-mobile` (libGDX, shared by `forge-gui-mobile-dev` for desktop and `forge-gui-android` / `forge-gui-ios` for devices): the views.
+
+The rule that matters most: game-mode logic goes in `forge-gui` behind interfaces the views implement, so desktop and mobile share one implementation. A feature that exists on both UIs needs both views updated; the draft screens below are the worked example.
+
+Other directories: `forge-launcher` and `forge-installer` (distribution), `forge-lda`, `forge-scryfall-uuid-map` (tooling), `adventure-editor`, `docs/` (wiki sources, synced to the GitHub wiki), `egm-tickets/` (ordered work tickets for the draft overhaul; see its `README.md`).
+
+## Project conventions (from CONTRIBUTING.md)
+
+- Keep changes small and single-purpose, reuse existing code before adding parallel systems, and fix root causes.
+- Keep code comments short and about non-obvious constraints only. Don't describe the change in a comment.
+- Add the fewest tests that protect behavior a player would notice: fast, deterministic, no sleeps or full games, added to existing test classes. No tests for card-script-only changes.
+- Run the change in the app before calling it done.
 
 ## There are two draft screens
 
