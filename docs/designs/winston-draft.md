@@ -382,7 +382,7 @@ All new. No file imports Swing or libGDX.
 *   **Modify** `CLAUDE.md`: the table of draft screens gets a row for Winston on each screen, and the line about the shared controller mentions `PackRows` and the Winston controllers.
 *   **Modify** `docs/designs/draft-setup-flow.md`: goal G12 and the non-goal at line 111 say Winston keeps the old factories and its setup rules are deferred. Update both to say Winston has its own design (`docs/designs/winston-draft.md`) and reuses the extracted `PackRows`.
 *   **Modify** `docs/designs/SITEMAP.md` if it exists (it does not today; no change).
-*   **Delete** `egm-tickets/02-winston-pile-ui.md` (done by this design) and remove its row from `egm-tickets/README.md`. **Modify** `03-winston-ai-pacing.md`, `15-small-trained-models.md` and `16-draft-match-modes.md`: set each `## Status` to point at this design and record what it settles (pile UI done in this design; pacing is a runner delay; the `PileChooser` interface exists for ticket 15; ticket 16 still owns free-for-all and Two-Headed Giant).
+*   **Delete** `egm-tickets/02-winston-pile-ui.md` (done by this design) and remove its row from `egm-tickets/README.md`. **Modify** `03-winston-ai-pacing.md`, `15-ai-training-infrastructure.md` and `16-draft-match-modes.md`: set each `## Status` to point at this design and record what it settles (pile UI done in this design; pacing is a runner delay; the `PileChooser` interface exists for ticket 15; ticket 16 still owns free-for-all and Two-Headed Giant).
 *   **Modify** `egm-tickets/README.md`: no change expected.
 
 ### Verification

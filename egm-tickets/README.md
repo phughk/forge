@@ -17,7 +17,7 @@ The tickets come from one large request that was split because it covers several
 | 12 | [Pod size and mixed rows](12-pod-size-and-mixed-rows.md) | Tabled from 01; do with or right after 01 |
 | 13 | [Mobile setup screen](13-mobile-setup-screen.md) | Tabled from 01; desktop ships first |
 | 14 | [Network, Quest and Adventure callers](14-network-quest-adventure-callers.md) | Tabled from 01; old factories stay as adapters until then |
-| 15 | [AI training infrastructure](15-small-trained-models.md) | Training data, reinforcement learning, selectable AI. Must come before 17 to 19. Touches the same AI classes as 03 and 07 |
+| 15 | [AI training infrastructure](15-ai-training-infrastructure.md) | Training data, reinforcement learning, selectable AI. Must come before 17 to 19. Touches the same AI classes as 03 and 07 |
 | 16 | [Draft match modes](16-draft-match-modes.md) | Gauntlet, free-for-all and Two-Headed Giant after any draft; after the Winston design |
 | 17 | [Draft AI models](17-draft-ai-models.md) | First model ticket. Needs 15 |
 | 18 | [Deck-building AI models](18-deck-building-ai-models.md) | Needs 15, and shares decisions with 17 |
