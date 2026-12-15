@@ -51,21 +51,9 @@ public enum VSubmenuWinston implements IVSubmenu<CSubmenuWinston> {
 
     private final JLabel lblInfo = new FLabel.Builder()
             .fontAlign(SwingConstants.LEFT).fontSize(16).fontStyle(Font.BOLD)
-            .text("Build or select a deck").build();
+            .text("Set up a new draft, or select a deck").build();
 
-    private final FLabel lblDir1 = new FLabel.Builder()
-            .text("In Winston Draft mode, two players draft 6 packs of cards by piles.")
-            .fontSize(12).build();
-
-    private final FLabel lblDir2 = new FLabel.Builder()
-            .text("Build a deck from the cards you choose. The AI will do the same.")
-            .fontSize(12).build();
-
-    private final FLabel lblDir3 = new FLabel.Builder()
-            .text("Then, play against the AI opponent you drafted against.")
-            .fontSize(12).build();
-
-    private final FLabel btnBuildDeck = new FLabel.ButtonBuilder().text("New Winston Draft Game").fontSize(16).build();
+    private final VDraftSetupPanel pnlSetup = new VDraftSetupPanel();
 
     /**
      * Constructor.
@@ -106,9 +94,9 @@ public enum VSubmenuWinston implements IVSubmenu<CSubmenuWinston> {
         return EDocID.HOME_WINSTON;
     }
 
-    /** @return {@link forge.gui.toolbox.FLabel} */
-    public FLabel getBtnBuildDeck() {
-        return this.btnBuildDeck;
+    /** The shared setup panel: pod size and pack rows, with no pick column. */
+    public VDraftSetupPanel getPnlSetup() {
+        return this.pnlSetup;
     }
 
     /** @return {@link javax.swing.JButton} */
@@ -134,11 +122,7 @@ public enum VSubmenuWinston implements IVSubmenu<CSubmenuWinston> {
         pnlDisplay.add(lblTitle, "w 80%!, h 40px!, gap 0 0 15px 15px, ax right");
 
         pnlDisplay.add(lblInfo, "w 80%!, h 30px!, gap 0 10% 20px 5px");
-        pnlDisplay.add(lblDir1, "gap 0 0 0 5px");
-        pnlDisplay.add(lblDir2, "gap 0 0 0 5px");
-        pnlDisplay.add(lblDir3, "gap 0 0 0 20px");
-
-        pnlDisplay.add(btnBuildDeck, "w 250px!, h 30px!, ax center, gap 0 10% 0 20px");
+        pnlDisplay.add(pnlSetup, "w 80%!, gap 0 10% 0 20px");
         pnlDisplay.add(new ItemManagerContainer(lstDecks), "w 80%!, gap 0 10% 0 0, pushy, growy");
 
         pnlDisplay.add(pnlStart, "gap 0 10% 50px 50px, ax center");

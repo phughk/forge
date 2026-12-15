@@ -35,7 +35,6 @@ import forge.localinstance.properties.ForgePreferences;
  */
 public class BoosterDraftAI {
 
-    // TODO When WinstonDraft gets related changes that BoosterDraft gets, this can be deleted
     private IBoosterDraft bd = null;
     protected static final int N_DECKS = 7;
 

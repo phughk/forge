@@ -5,6 +5,7 @@ import forge.gamemodes.limited.BoosterDraft;
 import forge.gamemodes.limited.setup.BoosterChoice;
 import forge.gamemodes.limited.setup.DraftSetup;
 import forge.gamemodes.limited.setup.DraftSetupController;
+import forge.gamemodes.limited.setup.PackRowEvents;
 import forge.gamemodes.limited.setup.DraftSetupView;
 import forge.gamemodes.limited.setup.PackSource;
 import forge.gamemodes.limited.setup.Problem;
@@ -42,7 +43,8 @@ public class VDraftSetupPanel extends JPanel implements DraftSetupView {
     private final JPanel problemPanel = new JPanel(new MigLayout("insets 0, gap 0, wrap"));
     private final FButton btnStartDraft = new FButton(localizer.getMessage("lblDraftSetupStart"));
 
-    private DraftSetupController controller;
+    private PackRowEvents controller;
+    private boolean picksVisible = true;
     private List<String> setCodes = List.of();
     private boolean editable = true;
     private boolean updating;
@@ -114,7 +116,7 @@ public class VDraftSetupPanel extends JPanel implements DraftSetupView {
         btnStartDraft.addActionListener(e -> fire(() -> controller.onStart()));
     }
 
-    public void setController(DraftSetupController controller) {
+    public void setController(PackRowEvents controller) {
         this.controller = controller;
     }
 
@@ -202,19 +204,21 @@ public class VDraftSetupPanel extends JPanel implements DraftSetupView {
         }
         rowPanel.add(booster, "growx");
 
-        final FComboBox<String> picks = new FComboBox<>();
-        for (final PickRule rule : BoosterDraft.PICK_CHOICES) {
-            picks.addItem(BoosterDraft.picksLabel(rule));
-        }
-        picks.setSelectedIndex(Math.max(0, BoosterDraft.PICK_CHOICES.indexOf(row.pick())));
-        picks.setEnabled(editable);
-        picks.addActionListener(e -> {
-            final int chosen = picks.getSelectedIndex();
-            if (chosen >= 0) {
-                fire(() -> controller.onPickChosen(index, BoosterDraft.PICK_CHOICES.get(chosen)));
+        if (picksVisible) {
+            final FComboBox<String> picks = new FComboBox<>();
+            for (final PickRule rule : BoosterDraft.PICK_CHOICES) {
+                picks.addItem(BoosterDraft.picksLabel(rule));
             }
-        });
-        rowPanel.add(picks, "w 150px!");
+            picks.setSelectedIndex(Math.max(0, BoosterDraft.PICK_CHOICES.indexOf(row.pick())));
+            picks.setEnabled(editable);
+            picks.addActionListener(e -> {
+                final int chosen = picks.getSelectedIndex();
+                if (chosen >= 0 && controller instanceof DraftSetupController draft) {
+                    fire(() -> draft.onPickChosen(index, BoosterDraft.PICK_CHOICES.get(chosen)));
+                }
+            });
+            rowPanel.add(picks, "w 150px!");
+        }
 
         if (index == 0) {
             rowPanel.add(new JPanel(), "w 30px!");
@@ -228,6 +232,11 @@ public class VDraftSetupPanel extends JPanel implements DraftSetupView {
     }
 
     private List<String> cubeNames = List.of();
+
+    @Override
+    public void setPicksVisible(final boolean visible) {
+        picksVisible = visible;
+    }
 
     @Override
     public void showPod(int pod, boolean manual) {

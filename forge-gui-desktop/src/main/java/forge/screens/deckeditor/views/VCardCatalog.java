@@ -28,6 +28,8 @@ public enum VCardCatalog implements IVDoc<CCardCatalog> {
     private final DragTab tab = new DragTab(localizer.getMessage("lblCardCatalog"));
 
     private final ItemManagerContainer itemManagerContainer = new ItemManagerContainer();
+    /** Room above the card list for an editor that needs it, such as the Winston piles. Empty and hidden by default. */
+    private final JPanel pnlExtra = new JPanel(new MigLayout("insets 0, gap 0, fill, hidemode 3"));
     private ItemManager<? extends InventoryItem> itemManager;
 
     //========== Constructor
@@ -66,7 +68,21 @@ public enum VCardCatalog implements IVDoc<CCardCatalog> {
     public void populate() {
         final JPanel parentBody = parentCell.getBody();
         parentBody.setLayout(new MigLayout("insets 5, gap 0, wrap, hidemode 3"));
+        pnlExtra.setOpaque(false);
+        pnlExtra.setVisible(false);
+        parentBody.add(pnlExtra, "growx, hidemode 3");
         parentBody.add(itemManagerContainer, "push, grow");
+    }
+
+    /** Shows {@code content} above the card list, or hides the area when it is null. */
+    public void setExtra(final javax.swing.JComponent content) {
+        pnlExtra.removeAll();
+        if (content != null) {
+            pnlExtra.add(content, "growx");
+        }
+        pnlExtra.setVisible(content != null);
+        pnlExtra.revalidate();
+        pnlExtra.repaint();
     }
 
     public ItemManager<? extends InventoryItem> getItemManager() {

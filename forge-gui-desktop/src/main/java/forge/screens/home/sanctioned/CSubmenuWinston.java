@@ -1,5 +1,10 @@
 package forge.screens.home.sanctioned;
 
+import java.security.SecureRandom;
+import java.util.Date;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 import javax.swing.JButton;
 import javax.swing.SwingUtilities;
 
@@ -7,11 +12,14 @@ import forge.Singletons;
 import forge.deck.DeckProxy;
 import forge.game.GameType;
 import forge.gamemodes.limited.LimitedMatch;
-import forge.gamemodes.limited.LimitedPoolType;
-import forge.gamemodes.limited.WinstonDraft;
-import forge.gui.GuiChoose;
 import forge.gui.SOverlayUtils;
+import forge.gamemodes.limited.setup.PackPlanner;
+import forge.gamemodes.limited.setup.PlannedDraft;
+import forge.gamemodes.limited.setup.StaticSetCatalog;
+import forge.gamemodes.limited.setup.WinstonSetupController;
+import forge.gamemodes.limited.winston.WinstonSession;
 import forge.gui.UiCommand;
+import forge.util.Localizer;
 import forge.gui.framework.FScreen;
 import forge.gui.framework.ICDoc;
 import forge.itemmanager.ItemManagerConfig;
@@ -31,6 +39,8 @@ public enum CSubmenuWinston implements ICDoc {
     /** */
     SINGLETON_INSTANCE;
 
+    private WinstonSetupController setupPanel;
+
     private final UiCommand cmdDeckSelect = () -> VSubmenuWinston.SINGLETON_INSTANCE.getBtnStart().setEnabled(true);
 
     @Override
@@ -46,7 +56,10 @@ public enum CSubmenuWinston implements ICDoc {
 
         view.getLstDecks().setSelectCommand(cmdDeckSelect);
 
-        view.getBtnBuildDeck().setCommand((UiCommand) this::setupDraft);
+        setupPanel = new WinstonSetupController(view.getPnlSetup(), new StaticSetCatalog(), new PackPlanner(),
+                CSubmenuWinston::runOnWorker, SwingUtilities::invokeLater, Date::new,
+                () -> System.nanoTime() ^ new SecureRandom().nextLong(), CSubmenuWinston::startDraft);
+        view.getPnlSetup().setController(setupPanel);
 
         view.getBtnStart().addActionListener(e -> startGame(GameType.Winston));
     }
@@ -70,7 +83,7 @@ public enum CSubmenuWinston implements ICDoc {
             if (btnStart.isEnabled()) {
                 view.getBtnStart().requestFocusInWindow();
             } else {
-                view.getBtnBuildDeck().requestFocusInWindow();
+                view.getPnlSetup().getBtnStartDraft().requestFocusInWindow();
             }
         });
     }
@@ -95,25 +108,38 @@ public enum CSubmenuWinston implements ICDoc {
             SOverlayUtils.showOverlay();
         });
 
-        limitedMatch.startMatch(gameType, humanDeck.getDeck(), limitedMatch.getAiDecks(gameType, humanDeck.getDeck()).subList(0, 1));
+        limitedMatch.startMatch(gameType, humanDeck.getDeck(), limitedMatch.getAiDecks(gameType, humanDeck.getDeck()));
 
         SwingUtilities.invokeLater(SOverlayUtils::hideOverlay);
     }
 
-    /** */
-    private void setupDraft() {
-        // Determine what kind of booster draft to run
-        final LimitedPoolType poolType = GuiChoose.oneOrNone("Choose Draft Format", LimitedPoolType.values());
-        if (poolType == null) { return; }
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(task -> {
+        final Thread thread = new Thread(task, "winston-setup");
+        thread.setDaemon(true);
+        return thread;
+    });
 
-        final WinstonDraft draft = WinstonDraft.createDraft(poolType);
-        if (draft == null) { return; }
-
-        final CEditorWinstonProcess draftController = new CEditorWinstonProcess(CDeckEditorUI.SINGLETON_INSTANCE.getCDetailPicture());
-        draftController.showGui(draft);
-
-        Singletons.getControl().setCurrentScreen(FScreen.DRAFTING_PROCESS);
-        CDeckEditorUI.SINGLETON_INSTANCE.setEditorController(draftController);
+    private static void runOnWorker(final Runnable task) {
+        WORKER.execute(task);
     }
 
+    /** Opens the Winston screen for a validated plan; false if the draft could not be created. */
+    private static boolean startDraft(final PlannedDraft plan) {
+        final CEditorWinstonProcess editor = new CEditorWinstonProcess(CDeckEditorUI.SINGLETON_INSTANCE.getCDetailPicture());
+        final WinstonSession session;
+        try {
+            final Localizer localizer = Localizer.getInstance();
+            session = WinstonSession.create(plan, editor, SwingUtilities::invokeLater,
+                    (key, args) -> localizer.getMessage(key, args),
+                    System.nanoTime() ^ new SecureRandom().nextLong(), WinstonSession.DEFAULT_PAUSE_MILLIS);
+        } catch (final RuntimeException e) {
+            e.printStackTrace();
+            return false;
+        }
+        editor.showGui(session);
+
+        Singletons.getControl().setCurrentScreen(FScreen.DRAFTING_PROCESS);
+        CDeckEditorUI.SINGLETON_INSTANCE.setEditorController(editor);
+        return true;
+    }
 }

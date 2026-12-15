@@ -17,72 +17,64 @@
  */
 package forge.screens.deckeditor.controllers;
 
+import java.util.List;
 import java.util.Map.Entry;
 
+import javax.swing.SwingUtilities;
+
 import forge.Singletons;
-import forge.card.MagicColor;
-import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckGroup;
-import forge.deck.DeckSection;
 import forge.game.GameType;
-import forge.gamemodes.limited.BoosterDraft;
-import forge.gamemodes.limited.IBoosterDraft;
-import forge.gamemodes.limited.WinstonDraft;
+import forge.gamemodes.limited.winston.WinstonDraftController;
+import forge.gamemodes.limited.winston.WinstonDraftView;
+import forge.gamemodes.limited.winston.WinstonSession;
 import forge.gui.UiCommand;
 import forge.gui.framework.DragCell;
 import forge.gui.framework.FScreen;
 import forge.item.PaperCard;
 import forge.itemmanager.CardManager;
 import forge.itemmanager.ItemManagerConfig;
-import forge.localinstance.properties.ForgePreferences.FPref;
 import forge.model.FModel;
 import forge.screens.deckeditor.CDeckEditorUI;
 import forge.screens.deckeditor.views.VAllDecks;
+import forge.screens.deckeditor.views.VCardCatalog;
 import forge.screens.deckeditor.views.VCurrentDeck;
 import forge.screens.deckeditor.views.VDeckgen;
+import forge.screens.deckeditor.views.VWinstonPiles;
 import forge.screens.home.sanctioned.CSubmenuWinston;
 import forge.screens.match.controllers.CDetailPicture;
 import forge.toolbox.FOptionPane;
 import forge.util.ItemPool;
-import forge.util.MyRandom;
+import forge.util.Localizer;
 
 /**
- * Updates the deck editor UI as necessary draft selection mode.
+ * The Winston draft screen. The card list shows the pile being evaluated, a pile panel above it shows
+ * the three piles and the deck as counts, and the player's picks fill the lower list. The rules and
+ * the AI seats live in {@link WinstonSession}; this class only draws what its controller reports.
  *
  * <br><br><i>(C at beginning of class name denotes a control class.)</i>
- *
- * @author Forge
- * @version $Id: CEditorDraftingProcess.java 24872 2014-02-17 07:35:47Z drdev $
  */
-public class CEditorWinstonProcess extends ACEditorBase<PaperCard, DeckGroup> {
-    private IBoosterDraft boosterDraft;
-
-    private String ccAddLabel = "Add card";
-    private String ccAdd4Label = "Add card";
-    private Runnable ccAddCommand = null;
-    private Runnable ccAdd4Command = null;
-
-    private String ccTakeLabel = "Take pile";
-    private String ccPassLabel = "Pass pile";
+public class CEditorWinstonProcess extends ACEditorBase<PaperCard, DeckGroup> implements WinstonDraftView {
+    private WinstonSession session;
+    private WinstonDraftController controller;
+    private VWinstonPiles pnlPiles;
+    private boolean started;
+    private boolean saved;
 
     private DragCell allDecksParent = null;
     private DragCell deckGenParent = null;
-    private boolean saved = false;
 
     //========== Constructor
 
-    /**
-     * Updates the deck editor UI as necessary draft selection mode.
-     */
     @SuppressWarnings("serial")
     public CEditorWinstonProcess(final CDetailPicture cDetailPicture0) {
-        super(FScreen.DRAFTING_PROCESS, cDetailPicture0, GameType.Draft);
+        super(FScreen.DRAFTING_PROCESS, cDetailPicture0, GameType.Winston);
 
         final CardManager catalogManager = new CardManager(cDetailPicture0, false, false, true);
         final CardManager deckManager = new CardManager(cDetailPicture0, false, false, true);
 
-        //hide filters and options panel so more of pack is visible by default
+        //hide filters and options panel so more of the pile is visible by default
         catalogManager.setHideViewOptions(1, true);
 
         deckManager.setCaption("Draft Picks");
@@ -96,110 +88,149 @@ public class CEditorWinstonProcess extends ACEditorBase<PaperCard, DeckGroup> {
         getBtnAddBasicLands().setCommand((UiCommand) () -> CEditorLimited.addBasicLands(CEditorWinstonProcess.this));
     }
 
-    /**
-     * Show GuiBase.getInterface().
-     *
-     * @param inBoosterDraft
-     *            the in_booster draft
-     */
-    public final void showGui(final IBoosterDraft inBoosterDraft) {
-        this.boosterDraft = inBoosterDraft;
+    /** Starts listening to a draft. The first events are sent when the screen is first shown. */
+    public final void showGui(final WinstonSession winston) {
+        this.session = winston;
+        this.controller = winston.controller();
+        this.pnlPiles = new VWinstonPiles(controller::onTake, controller::onPass);
     }
 
-    /* (non-Javadoc)
-     * @see forge.gui.deckeditor.ACEditorBase#onAddItems()
-     */
-    @Override
-    protected void onAddItems(Iterable<Entry<PaperCard, Integer>> items, boolean toAlternate) {
-        // This doesn't actually do anything, need to use buttons to interact
-    }
+    //========== WinstonDraftView (always called on the Swing thread)
 
-    /* (non-Javadoc)
-     * @see forge.gui.deckeditor.ACEditorBase#onRemoveItems()
-     */
     @Override
-    protected void onRemoveItems(Iterable<Entry<PaperCard, Integer>> items, boolean toAlternate) {
+    public void showPiles(final List<PileInfo> piles) {
+        pnlPiles.setPiles(piles);
+        for (final PileInfo pile : piles) {
+            if (pile.evaluated() && pile.cards() != null) {
+                this.getCatalogManager().setCaption(
+                        Localizer.getInstance().getMessage("lblWinstonPileCount", pile.index() + 1, pile.size()));
+                this.getCatalogManager().setPool(ItemPool.createFrom(pile.cards(), PaperCard.class), true);
+            }
+        }
     }
 
     @Override
-    protected void buildAddContextMenu(EditorContextMenuBuilder cmb) {
-        cmb.addMoveItems("Draft", null);
+    public void showDeck(final int cardsLeft) {
+        pnlPiles.setDeck(cardsLeft);
     }
 
     @Override
-    protected void buildRemoveContextMenu(EditorContextMenuBuilder cmb) {
+    public void showStatus(final String status) {
+        pnlPiles.setStatus(status);
+    }
+
+    @Override
+    public void showLogLine(final String line) {
+        pnlPiles.addLogLine(line);
+    }
+
+    @Override
+    public void showPool(final List<PaperCard> pool) {
+        this.getDeckManager().setPool(ItemPool.createFrom(pool, PaperCard.class), true);
+    }
+
+    @Override
+    public void setActionsEnabled(final boolean enabled) {
+        pnlPiles.setActionsEnabled(enabled);
+    }
+
+    @Override
+    public void showFinished() {
+        this.saveDraft();
+    }
+
+    //========== Overridden from ACEditorBase
+
+    @Override
+    protected void onAddItems(final Iterable<Entry<PaperCard, Integer>> items, final boolean toAlternate) {
+        // Cards move only through the Take and Pass buttons.
+    }
+
+    @Override
+    protected void onRemoveItems(final Iterable<Entry<PaperCard, Integer>> items, final boolean toAlternate) {
+    }
+
+    @Override
+    protected void buildAddContextMenu(final EditorContextMenuBuilder cmb) {
+        // no valid add options
+    }
+
+    @Override
+    protected void buildRemoveContextMenu(final EditorContextMenuBuilder cmb) {
         // no valid remove options
     }
 
-    /**
-     * <p>
-     * showChoices.
-     * </p>
-     *
-     * @param list
-     *            a {@link ItemPool<PaperCard>} object.
-     */
-    private void showChoices(final ItemPool<PaperCard> list) {
-        int packNumber = ((BoosterDraft) boosterDraft).getCurrentBoosterIndex() + 1;
+    @Override
+    protected CardLimit getCardLimit() {
+        return CardLimit.None;
+    }
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("Remaining: ");
-        sb.append(((WinstonDraft)boosterDraft).getDeckSize());
-        sb.append("    AI Cards: ");
-        sb.append(((WinstonDraft)boosterDraft).getAIDraftSize());
-        sb.append("    Pile");
-        sb.append(" ");
-        sb.append(packNumber);
-        sb.append(" - Cards");
+    @Override
+    public DeckController<DeckGroup> getDeckController() {
+        return null;
+    }
 
-        this.getCatalogManager().setCaption(sb.toString());
-        this.getCatalogManager().setPool(list);
+    @Override
+    public void resetTables() {
+    }
 
-        this.getDeckManager().refresh();
-    } // showChoices()
+    @Override
+    public void update() {
+        this.getCatalogManager().setup(ItemManagerConfig.DRAFT_PACK);
+        this.getDeckManager().setup(ItemManagerConfig.DRAFT_POOL);
 
-    /**
-     * <p>
-     * getPlayersDeck.
-     * </p>
-     *
-     * @return a {@link forge.deck.Deck} object.
-     */
-    private Deck getPlayersDeck() {
-        final Deck deck = new Deck();
+        this.getBtnAdd().setVisible(false);
+        this.getBtnAdd4().setVisible(false);
+        this.getBtnRemove().setVisible(false);
+        this.getBtnRemove4().setVisible(false);
 
-        // add sideboard to deck
-        deck.getOrCreate(DeckSection.Sideboard).addAll(this.getDeckManager().getPool());
+        VCardCatalog.SINGLETON_INSTANCE.setExtra(pnlPiles);
 
-        final String landSet = IBoosterDraft.LAND_SET_CODE[0].getCode();
-        final boolean isZendikarSet = landSet.equals("ZEN"); // we want to generate one kind of Zendikar lands at a time only
-        final boolean zendikarSetMode = MyRandom.getRandom().nextBoolean();
+        deckGenParent = removeTab(VDeckgen.SINGLETON_INSTANCE);
+        allDecksParent = removeTab(VAllDecks.SINGLETON_INSTANCE);
 
-        final int landsCount = 10;
+        if (!started) {
+            started = true;
+            session.start();
+        }
+    }
 
-        for(String landName : MagicColor.Constant.BASIC_LANDS) {
-            int numArt = FModel.getMagicDb().getCommonCards().getArtCount(landName, landSet);
-            int minArtIndex = isZendikarSet ? (zendikarSetMode ? 1 : 5) : 1;
-            int maxArtIndex = isZendikarSet ? minArtIndex + 3 : numArt;
-
-            if (FModel.getPreferences().getPrefBoolean(FPref.UI_RANDOM_ART_IN_POOLS)) {
-
-                for (int i = minArtIndex; i <= maxArtIndex; i++) {
-                    deck.get(DeckSection.Sideboard).add(landName, landSet, i, numArt > 1 ? landsCount : 30);
-                }
-            } else {
-                deck.get(DeckSection.Sideboard).add(landName, landSet, 30);
+    @Override
+    public boolean canSwitchAway(final boolean isClosing) {
+        if (isClosing && !saved) {
+            final String userPrompt =
+                    "This will end the current draft and you will not be able to resume.\n\n" +
+                            "Leave anyway?";
+            if (!FOptionPane.showConfirmDialog(userPrompt, "Leave Draft?", "Leave", "Cancel", false)) {
+                return false;
             }
+            session.close();
+        }
+        return true;
+    }
+
+    @Override
+    public void resetUIChanges() {
+        this.getBtnAdd().setVisible(true);
+        this.getBtnAdd4().setVisible(true);
+        this.getBtnRemove().setVisible(true);
+        this.getBtnRemove4().setVisible(true);
+
+        VCardCatalog.SINGLETON_INSTANCE.setExtra(null);
+        VCurrentDeck.SINGLETON_INSTANCE.getPnlHeader().setVisible(true);
+
+        if (deckGenParent != null) {
+            deckGenParent.addDoc(VDeckgen.SINGLETON_INSTANCE);
+        }
+        if (allDecksParent != null) {
+            allDecksParent.addDoc(VAllDecks.SINGLETON_INSTANCE);
         }
 
-        return deck;
-    } // getPlayersDeck()
+        getCatalogManager().setAllowMultipleSelections(true);
+    }
 
-    /**
-     * <p>
-     * saveDraft.
-     * </p>
-     */
+    //========== Saving
+
     private void saveDraft() {
         String s = FOptionPane.showInputDialog("Save this draft as:", "Save Draft", FOptionPane.QUESTION_ICON);
 
@@ -212,7 +243,7 @@ public class CEditorWinstonProcess extends ACEditorBase<PaperCard, DeckGroup> {
         }
 
         // Check for overwrite case
-        for (DeckGroup d : FModel.getDecks().getWinston()) {
+        for (final DeckGroup d : FModel.getDecks().getWinston()) {
             if (s.equalsIgnoreCase(d.getName())) {
                 if (!FOptionPane.showConfirmDialog(
                         "There is already a deck named '" + s + "'. Overwrite?",
@@ -226,15 +257,12 @@ public class CEditorWinstonProcess extends ACEditorBase<PaperCard, DeckGroup> {
         }
 
         saved = true;
+        session.close();
 
-        // TODO For pile drafts, only one other draft deck is made
-
-        // Construct computer's decks and save draft
-        final Deck[] computer = this.boosterDraft.getComputerDecks();
-
-        final DeckGroup finishedDraft = new DeckGroup(s);
-        finishedDraft.setHumanDeck((Deck) this.getPlayersDeck().copyTo(s));
-        finishedDraft.addAiDecks(computer);
+        // One deck for the human and one built deck for every other seat. Basic lands are added in the
+        // deck editor, which offers any number in any style.
+        final Deck human = controller.humanDeck(s);
+        final DeckGroup finishedDraft = controller.finishedGroup(s, human);
 
         FModel.getDecks().getWinston().add(finishedDraft);
         CSubmenuWinston.SINGLETON_INSTANCE.update();
@@ -246,144 +274,8 @@ public class CEditorWinstonProcess extends ACEditorBase<PaperCard, DeckGroup> {
         CDeckEditorUI.SINGLETON_INSTANCE.getCurrentEditorController().getDeckController().load(null, s);
     }
 
-    //========== Overridden from ACEditorBase
-
-    @Override
-    protected CardLimit getCardLimit() {
-        return CardLimit.None;
-    }
-
-    /*
-     * (non-Javadoc)
-     *
-     * @see forge.gui.deckeditor.ACEditorBase#getController()
-     */
-    @Override
-    public DeckController<DeckGroup> getDeckController() {
-        return null;
-    }
-
-    /*
-     * (non-Javadoc)
-     *
-     * @see forge.gui.deckeditor.ACEditorBase#updateView()
-     */
-    @Override
-    public void resetTables() {
-    }
-
-    /*
-     * (non-Javadoc)
-     *
-     * @see forge.gui.deckeditor.ACEditorBase#show(forge.Command)
-     */
-    @Override
-    @SuppressWarnings("serial")
-    public void update() {
-        this.getCatalogManager().setup(ItemManagerConfig.DRAFT_PACK);
-        this.getDeckManager().setup(ItemManagerConfig.DRAFT_POOL);
-
-        ccAddLabel = this.getBtnAdd().getText();
-
-        if (this.getDeckManager().getPool() == null) { //avoid showing next choice or resetting pool if just switching back to Draft screen
-            this.getDeckManager().setPool((Iterable<PaperCard>) null);
-            this.showChoices(this.boosterDraft.nextChoice());
-        }
-        else {
-            this.showChoices(this.getCatalogManager().getPool());
-        }
-
-        this.getBtnRemove().setVisible(false);
-        this.getBtnRemove4().setVisible(false);
-
-        this.getBtnAdd().setText(ccTakeLabel);
-        this.getBtnAdd4().setText(ccPassLabel);
-        // Link the buttons to the appropriate functions
-
-        this.ccAddCommand = this.getBtnAdd().getCommand();
-        this.ccAdd4Command = this.getBtnAdd4().getCommand();
-
-        this.getBtnAdd().setCommand((UiCommand) CEditorWinstonProcess.this::takePile);
-        this.getBtnAdd4().setCommand((UiCommand) CEditorWinstonProcess.this::passPile);
-
-        deckGenParent = removeTab(VDeckgen.SINGLETON_INSTANCE);
-        allDecksParent = removeTab(VAllDecks.SINGLETON_INSTANCE);
-
-        // set catalog table to single-selection only mode
-        //getCatalogManager().setAllowMultipleSelections(false);
-    }
-
-    /* (non-Javadoc)
-     * @see forge.gui.deckeditor.controllers.ACEditorBase#canSwitchAway()
-     */
-    @Override
-    public boolean canSwitchAway(boolean isClosing) {
-        if (isClosing && !saved) {
-            String userPrompt =
-                    "This will end the current draft and you will not be able to resume.\n\n" +
-                            "Leave anyway?";
-            return FOptionPane.showConfirmDialog(userPrompt, "Leave Draft?", "Leave", "Cancel", false);
-        }
-        return true;
-    }
-
-    /* (non-Javadoc)
-     * @see forge.gui.deckeditor.controllers.ACEditorBase#resetUIChanges()
-     */
-    @Override
-    public void resetUIChanges() {
-        //Restore button names
-        this.getBtnAdd().setText(ccAddLabel);
-        this.getBtnAdd4().setText(ccAdd4Label);
-        this.getBtnAdd().setCommand(this.ccAddCommand);
-        this.getBtnAdd4().setCommand(this.ccAdd4Command);
-
-        //Re-add buttons
-        this.getBtnRemove().setVisible(true);
-        this.getBtnRemove4().setVisible(true);
-
-        VCurrentDeck.SINGLETON_INSTANCE.getPnlHeader().setVisible(true);
-
-        //Re-add tabs
-        if (deckGenParent != null) {
-            deckGenParent.addDoc(VDeckgen.SINGLETON_INSTANCE);
-        }
-        if (allDecksParent != null) {
-            allDecksParent.addDoc(VAllDecks.SINGLETON_INSTANCE);
-        }
-
-        // set catalog table back to free-selection mode
-        getCatalogManager().setAllowMultipleSelections(true);
-    }
-
-    private void takePile() {
-        CardPool pool = ((WinstonDraft)boosterDraft).takeActivePile(true);
-        // Add pool to deck
-        this.getDeckManager().getPool().addAll(pool);
-
-        // get next booster pack
-        if (this.boosterDraft.hasNextChoice()) {
-            CardPool newPool = this.boosterDraft.nextChoice();
-            if (newPool != null) {
-                this.showChoices(newPool);
-                return;
-            }
-        }
-        // If we get here, there's no choices left. Finish the draft and then save it
-        this.saveDraft();
-    }
-
-    private void passPile() {
-        CardPool pool = ((WinstonDraft)boosterDraft).passActivePile(true);
-
-        if (pool != null) {
-            // Passed the third pile, draw the top card of the deck
-            this.getDeckManager().getPool().addAll(pool);
-        }
-        CardPool newPool = this.boosterDraft.nextChoice();
-        if (newPool != null) {
-            this.showChoices(newPool);
-        }
+    /** The Swing thread, for the session's view calls. */
+    public static void onSwingThread(final Runnable task) {
+        SwingUtilities.invokeLater(task);
     }
 }
-
