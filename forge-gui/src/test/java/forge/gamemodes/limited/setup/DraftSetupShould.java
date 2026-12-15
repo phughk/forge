@@ -64,13 +64,13 @@ public class DraftSetupShould {
     @Test
     public void followTheRowAboveAgain() {
         setup.setSource(1, set("AAA"));
-        setup.followAbove(1, DraftSetup.FieldKind.SOURCE);
+        setup.followAbove(1, PackRows.FieldKind.SOURCE);
         assertEquals(setup.resolve().rows().get(1).source(), set("BBB"));
     }
 
     @Test
     public void refuseToFollowAboveOnRowOne() {
-        assertTrue(setup.followAbove(0, DraftSetup.FieldKind.SOURCE).isPresent());
+        assertTrue(setup.followAbove(0, PackRows.FieldKind.SOURCE).isPresent());
     }
 
     @Test

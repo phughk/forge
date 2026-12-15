@@ -17,7 +17,7 @@ import java.util.function.Supplier;
  * Controller of the draft setup panel. It holds the {@link DraftSetup}, turns view events into
  * model calls, builds the packs on a background worker and starts the draft.
  */
-public class DraftSetupController {
+public class DraftSetupController implements PackRowEvents {
     private final DraftSetupView view;
     private final SetCatalog catalog;
     private final PackPlanner planner;
@@ -63,10 +63,12 @@ public class DraftSetupController {
 
     // ---- events from the view
 
+    @Override
     public void onSourceChosen(int row, PackSource source) {
         edit(() -> setup.setSource(row, source));
     }
 
+    @Override
     public void onBoosterChosen(int row, BoosterChoice choice) {
         edit(() -> setup.setBooster(row, choice));
     }
@@ -75,41 +77,50 @@ public class DraftSetupController {
         edit(() -> setup.setPicks(row, rule));
     }
 
+    @Override
     public void onPodChosen(int players) {
         edit(() -> setup.setPod(players));
     }
 
+    @Override
     public void onAddRow() {
         edit(() -> setup.addRow());
     }
 
+    @Override
     public void onRemoveRow(int row) {
         edit(() -> setup.removeRow(row));
     }
 
-    public void onFollowAbove(int row, DraftSetup.FieldKind kind) {
+    @Override
+    public void onFollowAbove(int row, PackRows.FieldKind kind) {
         edit(() -> setup.followAbove(row, kind));
     }
 
     /** @param kind "chaos" or "reroll" */
+    @Override
     public void onFill(String kind) {
         edit(() -> "reroll".equals(kind)
                 ? setup.rerollAll()
                 : setup.fillChaos(catalog.setsWithBoosters(setup.showAll()), new Random(seeds.getAsLong())));
     }
 
+    @Override
     public void onFillBlock(String block) {
         edit(() -> setup.fillBlock(catalog.blockPacks(block)));
     }
 
+    @Override
     public void onImportCube(String cube) {
         edit(() -> setup.fillImport(cube));
     }
 
+    @Override
     public void onRerollAll() {
         onFill("reroll");
     }
 
+    @Override
     public void onShowAll(boolean showAll) {
         edit(() -> {
             setup.setShowAll(showAll);
@@ -118,6 +129,7 @@ public class DraftSetupController {
         });
     }
 
+    @Override
     public void onStart() {
         if (building) {
             return;
