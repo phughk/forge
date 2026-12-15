@@ -185,10 +185,11 @@ public final class BoosterDraftHost implements IHasForgeLog {
         picksMadePerSeat[seatIndex]++;
         DraftPack head = player.nextChoice();
         boolean keepsPack = head != null && !head.isEmpty()
-                && (Boolean.FALSE.equals(passPack) || draft.keepsPackAfterPick(player));
+                && (Boolean.FALSE.equals(passPack) || draft.keepsPackAfterPick(head));
         if (!keepsPack) {
             DraftPack passed = player.passPack();
             if (passed != null && !passed.isEmpty()) {
+                passed.startNextPass();
                 passToNext(seatIndex, passed);
             }
         }

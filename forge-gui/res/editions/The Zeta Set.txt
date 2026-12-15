@@ -7,6 +7,7 @@ ScryfallCode=SLZ
 #https://magic.wizards.com/en/news/announcements/chaos-vault-the-zeta-set-puts-the-playtest-in-your-hands
 BoosterSlots=Common,Uncommon,RareMythic,Wildcard
 Booster=3 Common, 2 Uncommon, 1 Wildcard, 1 RareMythic
+BoosterType=Playtest
 
 [Common]
 Base=Common:fromSheet("SLZ photocopy")

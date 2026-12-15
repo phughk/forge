@@ -12,6 +12,7 @@ import forge.util.FileUtil;
 import forge.util.ImageUtil;
 import forge.util.TextUtil;
 import forge.util.ThreadUtil;
+import forge.util.storage.DistinctValueStorage;
 import forge.util.storage.IStorage;
 import forge.util.storage.StorageBase;
 import org.apache.commons.lang3.tuple.Pair;
@@ -537,7 +538,7 @@ public class StaticData {
     /** @return {@link forge.util.storage.IStorage}<{@link forge.item.SealedTemplate}> */
     public final IStorage<SealedTemplate> getBoosters() {
         if (boosters == null)
-            boosters = new StorageBase<>("Boosters", editions.getBoosterGenerator());
+            boosters = new DistinctValueStorage<>("Boosters", editions.getBoosterGenerator());
         return boosters;
     }
 

@@ -7,6 +7,7 @@ ScryfallCode=INR
 # https://magic.wizards.com/en/news/feature/collecting-innistrad-remastered
 BoosterSlots=Common,CommonDFC,Uncommon,RareMythic,Land,Wildcard,RetroFrame
 Booster=5 Common, 1 CommonDFC, 3 Uncommon, 1 RareMythic, 1 Land, 1 Wildcard, 1 Wildcard+, 1 RetroFrame
+BoosterType=Play
 Prerelease=6 Boosters, 1 RareMythic+
 BoosterBox=36
 

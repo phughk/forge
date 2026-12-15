@@ -1,6 +1,7 @@
 package forge.item;
 
 import java.util.List;
+import java.util.Random;
 import java.util.TreeMap;
 
 import forge.util.MyRandom;
@@ -19,6 +20,11 @@ public class BoosterSlot {
 
     public final String getSlotName() {
         return slotName;
+    }
+
+    /** The sheet this slot draws from when none of its replacements applies; null if the slot declares none. */
+    public String getBaseSheet() {
+        return baseRarity;
     }
 
     public static BoosterSlot parseSlot(final String slotName, final List<String> contents) {
@@ -47,7 +53,11 @@ public class BoosterSlot {
     }
 
     public String replaceSlot() {
-        float rand = MyRandom.getRandom().nextFloat();
+        return replaceSlot(MyRandom.getRandom());
+    }
+
+    public String replaceSlot(Random rnd) {
+        float rand = rnd.nextFloat();
         for (Float key : slotPercentages.keySet()) {
             if (rand < key) {
                 System.out.println("Replaced a base slot! " + slotName + " -> " + slotPercentages.get(key));

@@ -9,6 +9,7 @@ BoosterBox=30
 # https://mtgscribe.com/2025/05/11/final-fantasy-play-booster-fact-sheet/
 BoosterSlots=Common,Common-Guest,Uncommon,RareMythic,AnyLand,Wildcard,WildcardFoil
 Booster=6 Common,1 Common-Guest,3 Uncommon, 1 RareMythic, 1 Wildcard, 1 WildcardFoil+, 1 AnyLand
+BoosterType=Play
 
 [Common]
 Base=Common:!fromSheet("FIN dual lands"):fromSheet("FIN cards")

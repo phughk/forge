@@ -6,6 +6,7 @@ Type=Draft
 BoosterBox=24
 #https://magic.wizards.com/en/news/feature/whats-inside-mystery-booster-commander-edition
 Booster=3 fromSheet("MBC White"), 3 fromSheet("MBC Blue"), 3 fromSheet("MBC Black"), 3 fromSheet("MBC Red"), 3 fromSheet("MBC Green"), 1 fromSheet("MBC Wildcard"), 1 fromSheet("MBC Reprint Commanders"), 1 fromSheet("MBC New Commanders"), 1 fromSheet("MBC Future Sight"), 1 fromSheet("MB2 cards")
+BoosterType=Mystery
 Foil=NotSupported
 DraftType=Commander
 DoublePick=Always

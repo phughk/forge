@@ -7,6 +7,7 @@ ScryfallCode=TLA
 #https://mtgscribe.com/2025/11/08/avatar-play-booster-fact-sheet/
 BoosterSlots=Common,Common-Borderless,Uncommon,RareMythic,Land,Wildcard,WildcardFoil
 Booster=6 Common, 1 Common-Borderless, 3 Uncommon, 1 RareMythic, 1 Wildcard, 1 WildcardFoil+, 1 Land
+BoosterType=Play
 Prerelease=6 Boosters, 1 RareMythic+
 BoosterBox=30
 

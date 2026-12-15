@@ -6,12 +6,14 @@ import forge.item.PaperCard;
 import forge.item.SealedTemplate;
 import forge.util.ItemPool;
 import forge.util.IterableUtil;
+import forge.util.MyRandom;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 
@@ -72,15 +74,20 @@ public class UnOpenedProduct implements IUnOpenedProduct {
 
     @Override
     public List<PaperCard> get() {
+        return get(MyRandom.getRandom());
+    }
+
+    /** Opens one pack, drawing every random choice from {@code random}. */
+    public List<PaperCard> get(Random random) {
         if (sheets != null) {
-            return getBoosterPack();
+            return getBoosterPack(random);
         }
 
-        return BoosterGenerator.getBoosterPack(tpl, excludedNames);
+        return BoosterGenerator.getBoosterPack(tpl, excludedNames, random);
     }
 
     // If they request cards from an arbitrary pool, there's no use to cache printsheets.
-    private List<PaperCard> getBoosterPack() {
+    private List<PaperCard> getBoosterPack(Random random) {
         List<PaperCard> result = new ArrayList<>();
         for(Pair<String, Integer> slot : tpl.getSlots()) {
             PrintSheet ps = sheets.get(slot.getLeft());
@@ -88,7 +95,7 @@ public class UnOpenedProduct implements IUnOpenedProduct {
                 throw new IllegalStateException("The cardpool has been depleted and has no more cards for slot " + slot.getKey());
             }
 
-            List<PaperCard> foundCards = ps.random(slot.getRight(), true);
+            List<PaperCard> foundCards = ps.random(slot.getRight(), true, random);
             if(poolLimited)
                 ps.removeAll(foundCards);
             result.addAll(foundCards);

@@ -6,6 +6,7 @@ Type=Online
 ScryfallCode=YEOE
 BoosterSlots=Common,Alchemy,Common-Guest,Uncommon,RareMythic,BasicLand,Wildcard,WildcardFoil
 Booster=6 Common, 1 Common-Guest, 1 Alchemy, 3 Uncommon, 1 RareMythic, 1 Wildcard, 1 WildcardFoil+, 1 BasicLand
+BoosterType=Digital
 
 [Common]
 Base=Common:fromSheet("EOE cards"):!BasicLand

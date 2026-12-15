@@ -111,12 +111,16 @@ public class Aggregates {
     }
 
     public static final <T> T random(final T[] source) {
+        return random(source, MyRandom.getRandom());
+    }
+
+    public static final <T> T random(final T[] source, final Random rnd) {
         if (source == null) { return null; }
 
         switch (source.length) {
             case 0: return null;
             case 1: return source[0];
-            default: return source[MyRandom.getRandom().nextInt(source.length)];
+            default: return source[rnd.nextInt(source.length)];
         }
     }
 
@@ -129,6 +133,10 @@ public class Aggregates {
      * @return the t
      */
     public static final <T> T random(final Iterable<T> source) {
+        return random(source, MyRandom.getRandom());
+    }
+
+    public static final <T> T random(final Iterable<T> source, final Random rnd) {
         if (source == null) { return null; }
 
         if (source instanceof List<?>) {
@@ -137,14 +145,14 @@ public class Aggregates {
             switch(len) {
                 case 0: return null;
                 case 1: return src.get(0);
-                default: return src.get(MyRandom.getRandom().nextInt(len));
+                default: return src.get(rnd.nextInt(len));
             }
         }
 
         T candidate = null;
         int lowest = Integer.MAX_VALUE;
         for (final T item : source) {
-            int next = MyRandom.getRandom().nextInt();
+            int next = rnd.nextInt();
             if(next < lowest) {
                 lowest = next;
                 candidate = item;
@@ -157,6 +165,9 @@ public class Aggregates {
         return random(source, count, new ArrayList<>());
     }
     public static final <T, L extends List<T>> L random(final Iterable<T> source, final int count, final L list) {
+        return random(source, count, list, MyRandom.getRandom());
+    }
+    public static final <T, L extends List<T>> L random(final Iterable<T> source, final int count, final L list, final Random rnd) {
         // Using Reservoir Sampling to grab X random values from source
         int i = 0;
         for (T item : source) {
@@ -166,7 +177,7 @@ public class Aggregates {
                 list.add(item);
             } else {
                 // Progressively reduce odds of item > count to get added into the reservoir
-                int j = MyRandom.getRandom().nextInt(i);
+                int j = rnd.nextInt(i);
                 if (j < count) {
                     list.set(j, item);
                 }

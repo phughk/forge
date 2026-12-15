@@ -7,6 +7,7 @@ ScryfallCode=TDM
 # https://mtgscribe.com/2025/03/20/play-booster-fact-sheet-dragonstorm/
 BoosterSlots=Common,Common-Guest,Uncommon,RareMythic,AnyLand,Wildcard,FoilWildcard
 Booster=6 Common, 1 Common-Guest, 3 Uncommon, 1 RareMythic, 1 AnyLand, 1 Wildcard, 1 FoilWildcard
+BoosterType=Play
 Prerelease=6 Boosters, 1 RareMythic+
 # TDM Prereleases are actually 5 + a seeded faction booster. We'll figure that out later
 #FactionBooster=8 Common, 2 Uncommon, 1 UncommonTriland, 1 FactionLand, 1 Wildcard, 1 MythicRare

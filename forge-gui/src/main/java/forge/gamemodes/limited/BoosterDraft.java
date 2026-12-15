@@ -20,11 +20,13 @@ package forge.gamemodes.limited;
 import forge.StaticData;
 import forge.card.CardEdition;
 import forge.card.DraftOptions;
+import forge.card.PickRule;
 import forge.deck.CardPool;
 import forge.deck.Deck;
 import forge.deck.DeckBase;
 import forge.deck.DeckFormat;
 import forge.deck.DeckSection;
+import forge.gamemodes.limited.setup.PlannedDraft;
 import forge.gui.util.SGuiChoose;
 import forge.gui.util.SOptionPane;
 import forge.item.PaperCard;
@@ -44,6 +46,7 @@ import java.io.File;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -57,6 +60,8 @@ public class BoosterDraft implements IBoosterDraft {
     public static final int N_PLAYERS = 8;
     public static final List<DraftOptions.DoublePick> PICK_RULES = List.of(
             DraftOptions.DoublePick.NEVER, DraftOptions.DoublePick.FIRST_PICK, DraftOptions.DoublePick.ALWAYS);
+    public static final List<PickRule> PICK_CHOICES = List.of(PickRule.of(1), PickRule.of(2), PickRule.of(3),
+            PickRule.of(4), PickRule.FIRST_PICK);
     public static final String FILE_EXT = ".draft";
 
     int podSize;
@@ -74,6 +79,8 @@ public class BoosterDraft implements IBoosterDraft {
     private String productName;
 
     private DraftOptions.DoublePick doublePickDuringDraft;
+    /** One rule source per round, from pod size to rule; rounds beyond the list use the legacy rule. */
+    private final List<IntFunction<PickRule>> pickRules = new ArrayList<>();
     protected int nextBoosterGroup = 0;
     private int currentBoosterSize = 0;
     private int currentBoosterPick = 0;
@@ -85,6 +92,16 @@ public class BoosterDraft implements IBoosterDraft {
     protected final List<IUnOpenedProduct> product = new ArrayList<>();
     public static void initializeCustomDrafts() {
         loadCustomDrafts();
+    }
+
+    /** The cubes of the draft folder, loaded on first use; empty (with a message on stderr) when the folder is missing. */
+    public static List<CustomLimited> getCubes() {
+        try {
+            return Collections.unmodifiableList(new ArrayList<>(loadCustomDrafts()));
+        } catch (RuntimeException e) {
+            System.err.println("Could not load the cubes: " + e.getMessage());
+            return Collections.emptyList();
+        }
     }
     public static BoosterDraft createDraft(final LimitedPoolType draftType) {
         final BoosterDraft draft = new BoosterDraft(draftType);
@@ -452,6 +469,23 @@ public class BoosterDraft implements IBoosterDraft {
         return this.podSize;
     }
 
+    /** Installs one pick rule per round for a draft built from a plan. */
+    public void setPickRules(List<PickRule> rules) {
+        pickRules.clear();
+        for (PickRule rule : rules) {
+            pickRules.add(pod -> rule);
+        }
+    }
+
+    /** The pick rule of the round in progress. */
+    private PickRule currentPickRule() {
+        int round = nextBoosterGroup - 1;
+        if (round >= 0 && round < pickRules.size()) {
+            return pickRules.get(round).apply(podSize);
+        }
+        return PickRule.fromLegacy(doublePickDuringDraft, podSize);
+    }
+
     public void setDoublePick(DraftOptions.DoublePick doublePick) {
         this.doublePickDuringDraft = doublePick;
     }
@@ -489,6 +523,19 @@ public class BoosterDraft implements IBoosterDraft {
         };
     }
 
+    /** Display name for a pick rule of the setup panel. */
+    public static String picksLabel(PickRule rule) {
+        final Localizer localizer = Localizer.getInstance();
+        if (rule.equals(PickRule.FIRST_PICK)) {
+            return localizer.getMessage("lblDraftPicksFirst");
+        }
+        switch (rule.maxPerPass()) {
+            case 1: return localizer.getMessage("lblDraftPicksOne");
+            case 2: return localizer.getMessage("lblDraftPicksAlways");
+            default: return localizer.getMessage("lblDraftPicksN", rule.maxPerPass());
+        }
+    }
+
     /** Mark the entry the chosen set specifies, so a player can see what it was designed for. */
     public static String markSetDefault(String label, boolean isDefault) {
         return isDefault
@@ -497,20 +544,34 @@ public class BoosterDraft implements IBoosterDraft {
     }
 
     /**
-     * True when the pick rule gives this player another card from the pack they just
-     * picked from. Call after {@link LimitedPlayer#draftCard} has counted the pick.
-     * Keyed on the player's own count so the network host, where seats do not pick in
-     * lockstep, gets the same answer as offline play.
+     * True when the pick rule gives the seat another card from the pack it just picked from.
+     * Call after {@link LimitedPlayer#draftCard} has counted the pick. The counters live on the
+     * pack, so the network host, where seats do not pick in lockstep, gets the same answer as
+     * offline play.
      */
-    public boolean keepsPackAfterPick(LimitedPlayer player) {
-        DraftOptions.DoublePick rule = this.doublePickDuringDraft == null
-                ? DraftOptions.DoublePick.NEVER
-                : this.doublePickDuringDraft.resolve(this.podSize);
-        return switch (rule) {
-            case FIRST_PICK -> player.draftedThisRound == 1;
-            case ALWAYS -> player.draftedThisRound % 2 == 1;
-            default -> false;
-        };
+    public boolean keepsPackAfterPick(DraftPack pack) {
+        return pack != null && !pack.isEmpty()
+                && pack.getPicksThisPass() < currentPickRule().picksForPass(pack.getPass());
+    }
+
+    /**
+     * Builds a draft from a validated plan: the pod size, one prebuilt round of packs per row, the
+     * pick rule of each round, the land set and the rankings file.
+     */
+    public static BoosterDraft createDraft(final PlannedDraft plan) {
+        final BoosterDraft draft = new BoosterDraft(LimitedPoolType.Custom, plan.pod());
+        draft.productName = plan.productName();
+        draft.shouldShowDraftLog = false;
+        draft.product.addAll(plan.rounds());
+        draft.setPickRules(plan.pickRules());
+        IBoosterDraft.LAND_SET_CODE[0] = plan.landSet() == null ? null
+                : FModel.getMagicDb().getEditions().get(plan.landSet());
+        IBoosterDraft.CUSTOM_RANKINGS_FILE[0] = plan.rankingsFile();
+        draft.initializeBoosters();
+        for (final String line : plan.log()) {
+            draft.addLog(line);
+        }
+        return draft;
     }
 
     /** @return whether this draft uses Commander-format deck-building rules. */
@@ -776,9 +837,12 @@ public class BoosterDraft implements IBoosterDraft {
             }
 
             if (passToPlayer == null) {
-                passToPlayer = keepsPackAfterPick(pl)
+                passToPlayer = keepsPackAfterPick(passingPack)
                         ? pl
                         : this.players.get((i + adjust + this.podSize) % this.podSize);
+            }
+            if (passToPlayer != pl) {
+                passingPack.startNextPass();
             }
 
             assert(!toPass.containsKey(passingPack));

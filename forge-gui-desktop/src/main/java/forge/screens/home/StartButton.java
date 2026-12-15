@@ -12,6 +12,12 @@ import forge.toolbox.FSkin.SkinnedButton;
 
 @SuppressWarnings("serial")
 public class StartButton extends SkinnedButton {
+    /** Names the button for screen readers and the tooltip; the icon stays the same. */
+    public void setCaption(final String caption) {
+        getAccessibleContext().setAccessibleName(caption);
+        setToolTipText(caption);
+    }
+
     public StartButton() {
         setOpaque(false);
         setContentAreaFilled(false);

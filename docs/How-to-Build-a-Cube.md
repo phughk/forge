@@ -45,4 +45,4 @@ Once you're done with this file, save it in the 'draft' folder. You can again us
 The next step is to backup both your .dck file and your .draft file. You'll be happy you did when Forge needs to be reinstalled from scratch for some reason.
 
 4) Draft!
-You've done it! Fire up Forge, and select Booster Draft in the left side menu (it's one of the options under Sanctioned Formats). Click the New Booster Draft Game button, select the option Custom Cube, click OK, choose the cube you just created (remember, the name presented here is the value for the field Name you entered in the .draft file), and click OK again. That's it, you're in. Happy drafting!
+You've done it! Fire up Forge, and select Booster Draft in the left side menu (it's one of the options under Sanctioned Formats). In the draft setup panel, choose the cube you just created in the Cubes list or in the Set or cube column of the first pack row (remember, the name presented here is the value for the field Name you entered in the .draft file), then click Start draft. Forge sets the number of packs from the NumPacks field. That's it, you're in. Happy drafting!

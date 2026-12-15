@@ -7,6 +7,7 @@ ScryfallCode=FRA
 #https://mtgscribe.com/2026/09/08/reality-fracture-play-booster-fact-sheet/
 BoosterSlots=Common,Common-SPG,Uncommon,RareMythic,Land,Wildcard,WildcardFoil,EchoedPair
 Booster=5 Common, 1 Common-SPG, 1 Uncommon, 3 EchoedPair, 1 RareMythic, 1 Wildcard, 1 WildcardFoil+, 1 Land
+BoosterType=Play
 Prerelease=6 Boosters, 1 RareMythic+
 BoosterBox=30
 BoosterCovers=3

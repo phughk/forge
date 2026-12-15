@@ -84,13 +84,18 @@ public enum VSubmenuDraft implements IVSubmenu<CSubmenuDraft> {
         .text(localizer.getMessage("lblGamesInMatch"))
         .fontSize(12).build();
 
-    private final FLabel btnBuildDeck = new FLabel.ButtonBuilder().text(localizer.getMessage("lblNewBoosterDraftGame")).fontSize(16).build();
+    private final VDraftSetupPanel pnlSetup = new VDraftSetupPanel();
+
+    private final FLabel lblStartMatch = new FLabel.Builder()
+        .text(localizer.getMessage("lblDraftStartMatch"))
+        .fontSize(12).build();
 
     /**
      * Constructor.
      */
     VSubmenuDraft() {
         btnStart.setEnabled(false);
+        btnStart.setCaption(localizer.getMessage("lblDraftStartMatch"));
 
         lblTitle.setBackground(FSkin.getColor(FSkin.Colors.CLR_THEME2));
         lstDecks.setCaption(localizer.getMessage("lblDraftDecks"));
@@ -113,6 +118,7 @@ public enum VSubmenuDraft implements IVSubmenu<CSubmenuDraft> {
         gamesInMatchFrame.setOpaque(false);
         pnlStart.add(gamesInMatchFrame, "cell 1 0, alignx center, aligny top");
 
+        pnlStart.add(lblStartMatch, "cell 1 1, alignx center, aligny bottom");
         pnlStart.add(btnStart, "cell 1 2, alignx center, aligny bottom");
         gamesInMatchBinder.bind();                          // loads stored pref, then listens
     }
@@ -141,8 +147,8 @@ public enum VSubmenuDraft implements IVSubmenu<CSubmenuDraft> {
         return EDocID.HOME_DRAFT;
     }
 
-    public FLabel getBtnBuildDeck() {
-        return this.btnBuildDeck;
+    public VDraftSetupPanel getPnlSetup() {
+        return this.pnlSetup;
     }
 
     /** @return {@link javax.swing.JButton} */
@@ -186,7 +192,7 @@ public enum VSubmenuDraft implements IVSubmenu<CSubmenuDraft> {
         pnlDisplay.add(lblDir2, "gap 0 0 0 5px");
         pnlDisplay.add(lblDir3, "gap 0 0 0 20px");
 
-        pnlDisplay.add(btnBuildDeck, "w 250px!, h 30px!, ax center, gap 0 10% 0 20px");
+        pnlDisplay.add(pnlSetup, "w 80%!, gap 0 10% 0 20px");
         pnlDisplay.add(new ItemManagerContainer(lstDecks), "w 80%!, gap 0 10% 0 0, pushy, growy");
 
         pnlDisplay.add(pnlStart, "gap 0 10% 50px 50px, ax center");

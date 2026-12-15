@@ -53,6 +53,11 @@ public class DraftOptions {
         return doublePick;
     }
 
+    /** The set's pick rule at a pod size, as a {@link PickRule}. */
+    public PickRule getPickRule(int podSize) {
+        return PickRule.fromLegacy(doublePick, podSize);
+    }
+
     public DoublePick isDoublePick(int podSize) {
         return doublePick.resolve(podSize);
     }

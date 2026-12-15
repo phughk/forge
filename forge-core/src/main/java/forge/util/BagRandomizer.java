@@ -12,12 +12,20 @@ import java.util.Random;
  * @param <T> an object
  */
 public class BagRandomizer<T > implements Iterable<T>{
-    private static Random random = new SecureRandom();
+    private static final Random SHARED = new SecureRandom();
+
+    private final Random random;
 
     private T[] bag;
     private int currentPosition = 0;
 
     public BagRandomizer(T[] items) throws IllegalArgumentException {
+        this(items, SHARED);
+    }
+
+    /** Uses {@code random} for every shuffle, so a seeded source gives a repeatable order. */
+    public BagRandomizer(T[] items, Random random) throws IllegalArgumentException {
+        this.random = random;
         if (items.length == 0) {
             throw new IllegalArgumentException("Must include at least one item!");
         }
@@ -26,6 +34,11 @@ public class BagRandomizer<T > implements Iterable<T>{
     }
 
     public BagRandomizer(Iterable<T> items) throws IllegalArgumentException {
+        this(items, SHARED);
+    }
+
+    public BagRandomizer(Iterable<T> items, Random random) throws IllegalArgumentException {
+        this.random = random;
         ArrayList<T> list = new ArrayList<>();
         for (T item : items) {
             list.add(item);

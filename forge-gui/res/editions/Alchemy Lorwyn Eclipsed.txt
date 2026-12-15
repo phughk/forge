@@ -6,6 +6,7 @@ Type=Online
 ScryfallCode=YECL
 BoosterSlots=Common,Common-SPG,Alchemy,Uncommon,RareMythic,Land,Wildcard,WildcardFoil
 Booster=6 Common, 1 Common-SPG, 1 Alchemy, 3 Uncommon, 1 RareMythic, 1 Wildcard, 1 WildcardFoil+, 1 Land
+BoosterType=Digital
 
 [Common]
 Base=Common:fromSheet("ECL cards")

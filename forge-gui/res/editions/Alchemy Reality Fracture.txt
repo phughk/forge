@@ -6,6 +6,7 @@ Type=Online
 ScryfallCode=YFRA
 BoosterSlots=Common,Common-SPG,Alchemy,Uncommon,RareMythic,Land,Wildcard,WildcardFoil,EchoedPair
 Booster=5 Common, 1 Common-SPG, 1 Alchemy, 1 Uncommon, 3 EchoedPair, 1 RareMythic, 1 Wildcard, 1 WildcardFoil+, 1 Land
+BoosterType=Digital
 
 [Common]
 Base=Common:fromSheet("FRA cards")

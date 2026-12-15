@@ -132,6 +132,7 @@ public final class CardEdition implements Comparable<CardEdition> {
     }
 
     // reserved names of sections inside edition files, that are not parsed as cards
+    private static final List<String> RESERVED_BOOSTER_TYPES = ImmutableList.of("Draft", "Collector", "Set");
     private static final List<String> reservedSectionNames = ImmutableList.of("metadata", "tokens", "other");
 
     // commonly used printsheets with collector number
@@ -336,6 +337,8 @@ public final class CardEdition implements Comparable<CardEdition> {
 
     private int boosterArts = 1;
     private SealedTemplate boosterTpl = null;
+    /** The template a draft of this set uses: the Draft template if there is one, otherwise the {@code Booster=} template. */
+    private SealedTemplate draftableTemplate = null;
     private final Map<String, SealedTemplate> boosterTemplates = new HashMap<>();
 
     private CardEdition(ListMultimap<String, EditionEntry> cardMap, ListMultimap<String, EditionEntry> tokens, Map<String, List<String>> customPrintSheetsToParse) {
@@ -638,8 +641,9 @@ public final class CardEdition implements Comparable<CardEdition> {
         return boosterArts;
     }
 
+    /** The template a draft of this set uses, whatever name its product has; null if the set cannot be drafted. */
     public SealedTemplate getBoosterTemplate() {
-        return getBoosterTemplate("Draft");
+        return draftableTemplate;
     }
     public SealedTemplate getBoosterTemplate(String boosterType) {
         return boosterTemplates.get(boosterType);
@@ -653,7 +657,7 @@ public final class CardEdition implements Comparable<CardEdition> {
     }
 
     public boolean hasBoosterTemplate() {
-        return boosterTemplates.containsKey("Draft");
+        return draftableTemplate != null;
     }
 
     public List<PrintSheet> getPrintSheetsBySection() {
@@ -869,7 +873,18 @@ public final class CardEdition implements Comparable<CardEdition> {
                     res.boosterTpl = new SealedTemplate(res.code, SealedTemplate.Reader.parseSlots(boosterDesc));
                 }
 
-                res.boosterTemplates.put("Draft", res.boosterTpl);
+                String productName = metadata.get("BoosterType", "").trim();
+                if (productName.isEmpty()) {
+                    res.boosterTemplates.put("Draft", res.boosterTpl);
+                    if (res.boosterTpl.hasSlot("Wildcard") && res.boosterTpl.getNumberOfCardsExpected() == 14) {
+                        System.err.println("Set " + res.code + " has a 14-card Booster= with a Wildcard slot but no BoosterType= line; it will be offered as Draft. Add BoosterType=Play if it is a play booster.");
+                    }
+                } else if (RESERVED_BOOSTER_TYPES.contains(productName)) {
+                    System.err.println("Ignoring BoosterType=" + productName + " in set " + res.code + ": the names Draft, Collector and Set belong to DraftBooster=, CollectorBooster= and SetBooster=");
+                    res.boosterTemplates.put("Draft", res.boosterTpl);
+                } else {
+                    res.boosterTemplates.put(productName, res.boosterTpl);
+                }
             }
 
             String[] boostertype = { "Draft", "Collector", "Set" };
@@ -880,6 +895,8 @@ public final class CardEdition implements Comparable<CardEdition> {
                     res.boosterTemplates.put(type, new SealedTemplate(res.code, SealedTemplate.Reader.parseSlots(metadata.get(name))));
                 }
             }
+
+            res.draftableTemplate = res.boosterTemplates.containsKey("Draft") ? res.boosterTemplates.get("Draft") : res.boosterTpl;
 
             Type enumType = Type.UNKNOWN;
             if (this.isCustomEditions) {
@@ -1052,6 +1069,26 @@ public final class CardEdition implements Comparable<CardEdition> {
             return res;
         }
 
+        /**
+         * The newest Core or Expansion set that has a draftable booster and is not dated after
+         * {@code today}; null if there is none.
+         */
+        public CardEdition getNewestBoosterSet(Date today) {
+            CardEdition best = null;
+            for (CardEdition edition : this) {
+                if ((edition.getType() != Type.CORE && edition.getType() != Type.EXPANSION)
+                        || !edition.hasBoosterTemplate()
+                        || edition.getDate() == null
+                        || edition.getDate().after(today)) {
+                    continue;
+                }
+                if (best == null || edition.getDate().after(best.getDate())) {
+                    best = edition;
+                }
+            }
+            return best;
+        }
+
         public Iterable<CardEdition> getPrereleaseEditions() {
             return this.stream()
                     .filter(edition -> edition.getPrerelease() != null)
@@ -1087,6 +1124,10 @@ public final class CardEdition implements Comparable<CardEdition> {
                             String setAffix = type.equals("Draft") ? "" : type;
 
                             map.put(ce.getCode() + setAffix, ce.getBoosterTemplate(type));
+                        }
+                        // The plain set code always resolves to the template a draft of the set uses.
+                        if (ce.hasBoosterTemplate()) {
+                            map.put(ce.getCode(), ce.getBoosterTemplate());
                         }
                     }
                     return map;

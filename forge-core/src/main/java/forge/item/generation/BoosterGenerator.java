@@ -52,6 +52,35 @@ public class BoosterGenerator {
     private final static Map<String, String> staticSheetsCorrespondance = new HashMap<>();
     private final static Map<String, PrintSheet> cachedSheets = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
     private static final ThreadLocal<Collection<String>> EXCLUDED_NAMES = new ThreadLocal<>();
+    /** The caller's random source for the pack being built on this thread; null means the shared one. */
+    private static final ThreadLocal<Random> RANDOM = new ThreadLocal<>();
+
+    private static Random rng() {
+        Random random = RANDOM.get();
+        return random != null ? random : MyRandom.getRandom();
+    }
+
+    /**
+     * Generate a booster pack drawing every random choice from {@code random}, so the same seed
+     * gives the same pack. The old signatures keep using the shared random source.
+     */
+    public static List<PaperCard> getBoosterPack(SealedTemplate template, Random random) {
+        return getBoosterPack(template, null, random);
+    }
+
+    public static List<PaperCard> getBoosterPack(SealedTemplate template, Collection<String> excludedNames, Random random) {
+        Random previous = RANDOM.get();
+        try {
+            RANDOM.set(random);
+            return getBoosterPack(template, excludedNames);
+        } finally {
+            if (previous == null) {
+                RANDOM.remove();
+            } else {
+                RANDOM.set(previous);
+            }
+        }
+    }
 
     public static synchronized void clearCachedSheets() {
         cachedSheets.clear();
@@ -62,6 +91,43 @@ public class BoosterGenerator {
         if (!cachedSheets.containsKey(cacheKey))
             cachedSheets.put(cacheKey, makeSheet(key, StaticData.instance().getCommonCards().getAllCards()));
         return applyExclusions(cachedSheets.get(cacheKey));
+    }
+
+    /**
+     * The sheet one slot of a template draws from, for counting its distinct cards. For a template
+     * with named slots this is the slot's {@code Base=} sheet (replacements only swap cards in with a
+     * weight). Returns null when the slot has no sheet of its own (a {@code wholeSheet} slot, or an
+     * unknown name).
+     *
+     * @param slotSpec the slot text as it appears in the template, with any trailing '+'
+     */
+    public static PrintSheet slotSheet(SealedTemplate template, String slotSpec) {
+        String slotType = slotSpec.trim();
+        if (slotType.endsWith("+")) {
+            slotType = slotType.substring(0, slotType.length() - 1);
+        }
+        if (template instanceof SealedTemplateWithSlots slotted) {
+            BoosterSlot slot = slotted.getNamedSlots().get(slotType);
+            if (slot == null || slot.getBaseSheet() == null || slot.getBaseSheet().isEmpty()) {
+                return null;
+            }
+            String base = slot.getBaseSheet();
+            if (base.endsWith("+")) {
+                base = base.substring(0, base.length() - 1);
+            }
+            try {
+                return getPrintSheet(base + " " + template.getEdition());
+            } catch (Exception e) {
+                return getPrintSheet(base);
+            }
+        }
+        String[] sType = TextUtil.splitWithParenthesis(slotType, ' ');
+        String setCode = sType.length == 1 && template.getEdition() != null ? template.getEdition() : null;
+        String sheetKey = StaticData.instance().getEditions().contains(setCode) ? slotType + " " + setCode : slotType;
+        if (sheetKey.startsWith("wholeSheet")) {
+            return null;
+        }
+        return getPrintSheet(sheetKey);
     }
 
     private static PrintSheet applyExclusions(PrintSheet sheet) {
@@ -76,7 +142,7 @@ public class BoosterGenerator {
     }
 
     private static PaperCard generateFoilCard(PrintSheet sheet) {
-        List<PaperCard> picked = sheet.random(1, true);
+        List<PaperCard> picked = sheet.random(1, true, rng());
         if (picked.isEmpty()) {
             return null;
         }
@@ -87,7 +153,7 @@ public class BoosterGenerator {
         if (cardList == null || cardList.isEmpty()) {
             return null;
         }
-        Collections.shuffle(cardList, MyRandom.getRandom());
+        Collections.shuffle(cardList, rng());
         PaperCard randomCard = cardList.get(0);
         return randomCard.getFoiled();
     }
@@ -125,7 +191,7 @@ public class BoosterGenerator {
     }
 
     public static List<PaperCard> getBoosterPack(SealedTemplate template) {
-        return getBoosterPack(template, null);
+        return getBoosterPack(template, (Collection<String>) null);
     }
 
     /**
@@ -159,7 +225,7 @@ public class BoosterGenerator {
 
         boolean hasFoil = edition != null
                 && !template.getSlots().isEmpty()
-                && MyRandom.getRandom().nextDouble() < edition.getFoilChanceInBooster()
+                && rng().nextDouble() < edition.getFoilChanceInBooster()
                 && edition.getFoilType() != FoilType.NOT_SUPPORTED;
         boolean foilAtEndOfPack = hasFoil && edition.getFoilAlwaysInCommonSlot();
 
@@ -175,7 +241,7 @@ public class BoosterGenerator {
         // Other special types of foil slots, add here
         CardRarity foilCard = CardRarity.Unknown;
         while (foilCard == CardRarity.Unknown) {
-            int randomNum = MyRandom.getRandom().nextInt(10) + 1;
+            int randomNum = rng().nextInt(10) + 1;
             switch (randomNum) {
                 case 1:
                     // Rare or Mythic
@@ -205,7 +271,7 @@ public class BoosterGenerator {
                         if (edition.getName().equals("Vintage Masters")) {
                             // 1 in 53 packs, with 7 possibilities for the slot itself in VMA
                             // (1 RareMythic, 2 Uncommon, 3 Common, 1 Special)
-                            if (MyRandom.getRandom().nextInt(53) <= 7) {
+                            if (rng().nextInt(53) <= 7) {
                                 foilCard = CardRarity.Special;
                             }
                         }
@@ -226,7 +292,7 @@ public class BoosterGenerator {
                             // so 3 out of the 53 rares in the set.
                             // while information cannot be found, my personal (subjective) experience from that time was
                             // that they were indeed similar chance, at least not significantly less.
-                            if (MyRandom.getRandom().nextInt(53) <= 3) {
+                            if (rng().nextInt(53) <= 3) {
                                 foilCard = CardRarity.Special;
                             }
                         }
@@ -243,7 +309,7 @@ public class BoosterGenerator {
 
         String extraFoilSheetKey = edition != null ? edition.getAdditionalSheetForFoils() : "";
         boolean replaceCommon = edition != null && !template.getSlots().isEmpty()
-                && MyRandom.getRandom().nextDouble() < edition.getChanceReplaceCommonWith();
+                && rng().nextDouble() < edition.getChanceReplaceCommonWith();
 
         String foilSlot = "";
 
@@ -251,7 +317,7 @@ public class BoosterGenerator {
             // Default, if no matching slot type is found : equal chance for each slot
             // should not have effect unless new sets that do not match existing
             // rarities are added
-            foilSlot = Aggregates.random(template.getSlots()).getLeft().split("[ :!]")[0];
+            foilSlot = Aggregates.random(template.getSlots(), rng()).getLeft().split("[ :!]")[0];
 
             switch (foilCard) {
                 case Rare:
@@ -279,7 +345,7 @@ public class BoosterGenerator {
                         // According to information I found, Basic Lands
                         // are on the common foil sheet, each type appearing once.
                         // Large Sets usually have 110 commons and 20 lands.
-                        if (MyRandom.getRandom().nextInt(130) <= 20) {
+                        if (rng().nextInt(130) <= 20) {
                             foilSlot = BoosterSlots.BASIC_LAND;
                         }
                     }
@@ -346,7 +412,7 @@ public class BoosterGenerator {
                         ? edition.getSlotReplaceCommonWith().trim() + " " + setCode
                         : edition.getSlotReplaceCommonWith().trim();
                 PrintSheet replaceSheet = getPrintSheet(replaceKey);
-                result.addAll(replaceSheet.random(1, true));
+                result.addAll(replaceSheet.random(1, true, rng()));
                 System.out.println("Common was replaced with something from the replace sheet...");
                 replaceCommon = false;
             }
@@ -357,11 +423,11 @@ public class BoosterGenerator {
             // For cards that end in '+', attempt to convert this card to foil.
             if (convertCardFoil) {
                 paperCards = Lists.newArrayList();
-                for(PaperCard pc : ps.random(numCards, true)) {
+                for(PaperCard pc : ps.random(numCards, true, rng())) {
                     paperCards.add(pc.getFoiled());
                 }
             } else {
-                paperCards = ps.random(numCards, true);
+                paperCards = ps.random(numCards, true, rng());
             }
 
             result.addAll(paperCards);
@@ -408,12 +474,12 @@ public class BoosterGenerator {
                                 // 1 out of ~30 normal and mythic rares are foil,
                                 // match that.
                                 // If not special card, make it always foil.
-                                if ((MyRandom.getRandom().nextInt(30) == 1) || (!foilSlot.equals(BoosterSlots.SPECIAL))) {
+                                if ((rng().nextInt(30) == 1) || (!foilSlot.equals(BoosterSlots.SPECIAL))) {
                                     addFoilIfPresent(foilCardGeneratedAndHeld, generateFoilCard(ps));
                                 } else {
                                     // Otherwise it's not foil (even though this is the
                                     // foil slot!)
-                                    result.addAll(ps.random(1, true));
+                                    result.addAll(ps.random(1, true, rng()));
                                 }
                             } else {
                                 addFoilIfPresent(foilCardGeneratedAndHeld, generateFoilCard(ps));
@@ -517,11 +583,11 @@ public class BoosterGenerator {
                     ps = getPrintSheet(determineSheet);
                 }
                 if (convertAllToFoil || convertThisToFoil) {
-                    for (PaperCard pc : ps.random(numCardsToGenerate, true)) {
+                    for (PaperCard pc : ps.random(numCardsToGenerate, true, rng())) {
                         paperCards.add(pc.getFoiled());
                     }
                 } else {
-                    paperCards.addAll(ps.random(numCardsToGenerate, true));
+                    paperCards.addAll(ps.random(numCardsToGenerate, true, rng()));
                 }
             }
             result.addAll(paperCards);
@@ -531,7 +597,7 @@ public class BoosterGenerator {
     }
 
     private static Map<String, Long> bulkSlotReplacement(BoosterSlot boosterSlot, int numCards) {
-        return Stream.generate(boosterSlot::replaceSlot).limit(numCards).collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+        return Stream.generate(() -> boosterSlot.replaceSlot(rng())).limit(numCards).collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
     }
 
     private static void ensureGuaranteedCardInBooster(List<PaperCard> result, SealedTemplate template, String boosterMustContain) {
@@ -580,7 +646,7 @@ public class BoosterGenerator {
             }
 
             if (!possibleCards.isEmpty()) {
-                PaperCard toAdd = Aggregates.random(possibleCards);
+                PaperCard toAdd = Aggregates.random(possibleCards, rng());
                 BoosterGenerator.replaceCard(result, toAdd);
             }
         }
@@ -597,7 +663,7 @@ public class BoosterGenerator {
         if (replacementSheet == null) {
             return;
         }
-        List<PaperCard> picked = replacementSheet.random(1, false);
+        List<PaperCard> picked = replacementSheet.random(1, false, rng());
         if (picked.isEmpty()) {
             return;
         }

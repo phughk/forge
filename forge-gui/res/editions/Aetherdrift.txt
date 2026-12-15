@@ -9,6 +9,7 @@ BoosterBox=30
 # https://mtgscribe.com/2025/01/21/play-booster-fact-sheet-aetherdrift/
 BoosterSlots=Common,Common-Guest,Uncommon,RareMythic,AnyLand,Wildcard,WildcardFoil
 Booster=6 Common, 1 Common-Guest, 3 Uncommon, 1 RareMythic, 1 AnyLand, 1 Wildcard, 1 WildcardFoil+
+BoosterType=Play
 Prerelease=6 Boosters, 1 RareMythic+
 BoosterBox=36
 

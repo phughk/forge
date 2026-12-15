@@ -136,6 +136,7 @@ public class LimitedPlayer {
         boolean passPack = true;
 
         chooseFrom.remove(bestPick);
+        chooseFrom.countPick();
         lastPick = bestPick;
 
         draftedThisRound++;

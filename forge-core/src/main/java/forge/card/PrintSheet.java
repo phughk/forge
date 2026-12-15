@@ -127,6 +127,10 @@ public class PrintSheet {
     }
 
     public List<PaperCard> random(int number, boolean wantUnique) {
+        return random(number, wantUnique, MyRandom.getRandom());
+    }
+
+    public List<PaperCard> random(int number, boolean wantUnique, Random rnd) {
         List<PaperCard> result = new ArrayList<>();
 
         int totalWeight = cardsWithWeights.countAll();
@@ -146,7 +150,7 @@ public class PrintSheet {
 
         List<PaperCard> uniques = wantUnique ? new ArrayList<>() : null;
         for (int iC = 0; iC < number; iC++) {
-            int index = MyRandom.getRandom().nextInt(totalWeight);
+            int index = rnd.nextInt(totalWeight);
             PaperCard toAdd = fetchRoulette(0, index, wantUnique ? uniques : null);
             result.add(toAdd);
             if (wantUnique)

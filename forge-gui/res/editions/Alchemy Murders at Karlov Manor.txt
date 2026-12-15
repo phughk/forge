@@ -6,6 +6,7 @@ Type=Online
 ScryfallCode=YMKM
 BoosterSlots=Common,Common-Guest,Alchemy,Uncommon,RareMythic,BasicLand,Wildcard
 Booster=6 Common, 1 Common-Guest, 1 Alchemy, 3 Uncommon, 1 RareMythic, 1 BasicLand, 1 Wildcard+
+BoosterType=Digital
 
 [Common]
 Base=Common:fromSheet("MKM cards")

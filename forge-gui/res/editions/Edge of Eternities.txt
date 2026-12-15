@@ -7,6 +7,7 @@ ScryfallCode=EOE
 #https://mtgscribe.com/2025/07/16/edge-of-eternities-play-booster-fact-sheet/
 BoosterSlots=Common,Common-Guest,Uncommon,RareMythic,BasicLand,Wildcard,WildcardFoil
 Booster=6 Common,1 Common-Guest,3 Uncommon, 1 RareMythic, 1 Wildcard, 1 WildcardFoil+, 1 BasicLand
+BoosterType=Play
 Prerelease=6 Boosters, 1 RareMythic+
 BoosterBox=30
 

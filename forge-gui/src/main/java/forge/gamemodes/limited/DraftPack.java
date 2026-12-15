@@ -13,6 +13,9 @@ public class DraftPack extends ForwardingList<PaperCard> {
     private final int id;
     private LimitedPlayer passedFrom;
     private Map.Entry<LimitedPlayer, PaperCard> awaitingGuess;
+    /** How many seats this pack has been handed on from; 0 while it is with the seat that opened it. */
+    private int pass = 0;
+    private int picksThisPass = 0;
 
     public DraftPack(List<PaperCard> cards, int id) {
         this.cards = cards;
@@ -21,6 +24,25 @@ public class DraftPack extends ForwardingList<PaperCard> {
 
     public int getId() {
         return id;
+    }
+
+    public int getPass() {
+        return pass;
+    }
+
+    public int getPicksThisPass() {
+        return picksThisPass;
+    }
+
+    /** Counts a card taken from this pack in its current pass. */
+    public void countPick() {
+        picksThisPass++;
+    }
+
+    /** The pack moves on to another seat: a new pass begins with no picks taken. */
+    public void startNextPass() {
+        pass++;
+        picksThisPass = 0;
     }
 
     public LimitedPlayer getPassedFrom() {

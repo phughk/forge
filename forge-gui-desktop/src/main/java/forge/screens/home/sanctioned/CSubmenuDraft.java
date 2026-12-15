@@ -1,33 +1,29 @@
 package forge.screens.home.sanctioned;
 
-import forge.Singletons;
 import forge.deck.Deck;
 import forge.deck.DeckGroup;
 import forge.deck.DeckProxy;
 import forge.game.GameType;
-import forge.gamemodes.limited.BoosterDraft;
 import forge.gamemodes.limited.LimitedMatch;
-import forge.gamemodes.limited.LimitedPoolType;
-import forge.gui.GuiChoose;
+import forge.gamemodes.limited.setup.PackPlanner;
+import forge.gamemodes.limited.setup.StaticSetCatalog;
 import forge.gui.SOverlayUtils;
 import forge.gui.UiCommand;
-import forge.gui.framework.FScreen;
 import forge.gui.framework.ICDoc;
 import forge.itemmanager.ItemManagerConfig;
 import forge.model.FModel;
-import forge.screens.deckeditor.CDeckEditorUI;
-import forge.screens.deckeditor.controllers.CEditorDraftingProcess;
-import forge.screens.deckeditor.views.VProbabilities;
-import forge.screens.deckeditor.views.VStatistics;
-import forge.screens.home.DraftPicksSelector;
 import forge.toolbox.FOptionPane;
 import forge.util.Localizer;
 
 import javax.swing.*;
 import java.awt.event.ActionListener;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Controls the draft submenu in the home UI.
@@ -42,6 +38,8 @@ public enum CSubmenuDraft implements ICDoc {
         VSubmenuDraft.SINGLETON_INSTANCE.getBtnStart().setEnabled(true);
         fillOpponentComboBox();
     };
+
+    private CDraftSetupPanel setupPanel;
 
     private final ActionListener radioAction = e -> fillOpponentComboBox();
 
@@ -58,7 +56,10 @@ public enum CSubmenuDraft implements ICDoc {
 
         view.getLstDecks().setSelectCommand(cmdDeckSelect);
 
-        view.getBtnBuildDeck().setCommand((UiCommand) this::setupDraft);
+        setupPanel = new CDraftSetupPanel(view.getPnlSetup(), new StaticSetCatalog(), new PackPlanner(),
+                CSubmenuDraft::runOnWorker, SwingUtilities::invokeLater, Date::new,
+                () -> System.nanoTime() ^ new SecureRandom().nextLong(), CDraftSetupPanel::startDraft);
+        view.getPnlSetup().setController(setupPanel);
 
         view.getBtnStart().addActionListener(e -> startGame(GameType.Draft));
 
@@ -88,7 +89,7 @@ public enum CSubmenuDraft implements ICDoc {
             if (btnStart.isEnabled()) {
                 view.getBtnStart().requestFocusInWindow();
             } else {
-                view.getBtnBuildDeck().requestFocusInWindow();
+                view.getPnlSetup().getBtnStartDraft().requestFocusInWindow();
             }
         });
 
@@ -150,24 +151,14 @@ public enum CSubmenuDraft implements ICDoc {
         SwingUtilities.invokeLater(SOverlayUtils::hideOverlay);
     }
 
-    /** */
-    private void setupDraft() {
-        final Localizer localizer = Localizer.getInstance();
-        // Determine what kind of booster draft to run
-        final LimitedPoolType poolType = GuiChoose.oneOrNone(localizer.getMessage("lblChooseDraftFormat"), LimitedPoolType.values(true));
-        if (poolType == null) { return; }
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(runnable -> {
+        final Thread thread = new Thread(runnable, "draft-setup-planner");
+        thread.setDaemon(true);
+        return thread;
+    });
 
-        final BoosterDraft draft = BoosterDraft.createDraft(poolType);
-        if (draft == null || !DraftPicksSelector.showDialog(draft)) { return; }
-
-        final CEditorDraftingProcess draftController = new CEditorDraftingProcess(CDeckEditorUI.SINGLETON_INSTANCE.getCDetailPicture());
-        draftController.showGui(draft);
-
-        Singletons.getControl().setCurrentScreen(FScreen.DRAFTING_PROCESS);
-        CDeckEditorUI.SINGLETON_INSTANCE.setEditorController(draftController);
-        VProbabilities.SINGLETON_INSTANCE.getLayoutControl().update();
-        VStatistics.SINGLETON_INSTANCE.getLayoutControl().update();
-
+    private static void runOnWorker(final Runnable task) {
+        WORKER.execute(task);
     }
 
     private void fillOpponentComboBox() {
