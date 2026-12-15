@@ -125,6 +125,11 @@ public class CEditorWinstonProcess extends ACEditorBase<PaperCard, DeckGroup> im
     }
 
     @Override
+    public void flashPile(final int pile, final boolean taken) {
+        pnlPiles.flash(pile, taken);
+    }
+
+    @Override
     public void showPool(final List<PaperCard> pool) {
         this.getDeckManager().setPool(ItemPool.createFrom(pool, PaperCard.class), true);
     }

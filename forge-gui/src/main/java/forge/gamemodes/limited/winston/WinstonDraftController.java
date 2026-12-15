@@ -113,6 +113,7 @@ public final class WinstonDraftController implements WinstonListener {
             }
             sizes[passed.pile()] = passed.newSize();
             if (passed.seat() != WinstonGame.HUMAN) {
+                view.flashPile(passed.pile(), false);
                 view.showLogLine(text.apply("lblWinstonOppPassed",
                         new Object[] {seatName(passed.seat()), passed.pile() + 1}));
             }
@@ -120,6 +121,7 @@ public final class WinstonDraftController implements WinstonListener {
         } else if (event instanceof WinstonEvent.Took took) {
             sizes[took.pile()] = 0;
             if (took.seat() != WinstonGame.HUMAN) {
+                view.flashPile(took.pile(), true);
                 view.showLogLine(text.apply("lblWinstonOppTook",
                         new Object[] {seatName(took.seat()), took.pile() + 1, took.count()}));
             }

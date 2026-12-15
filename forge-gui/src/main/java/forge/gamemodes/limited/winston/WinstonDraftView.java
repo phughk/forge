@@ -32,4 +32,8 @@ public interface WinstonDraftView {
     void setActionsEnabled(boolean enabled);
 
     void showFinished();
+
+    /** An AI seat just decided on {@code pile}: flash it green when taken, red when passed. */
+    default void flashPile(int pile, boolean taken) {
+    }
 }

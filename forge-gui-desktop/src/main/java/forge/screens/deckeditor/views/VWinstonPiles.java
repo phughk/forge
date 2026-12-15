@@ -74,6 +74,11 @@ public class VWinstonPiles extends JPanel {
         }
     }
 
+    /** Flashes a pile green when the AI took it and red when it passed. */
+    public void flash(final int pile, final boolean taken) {
+        piles[pile].flash(taken);
+    }
+
     public void setDeck(final int cardsLeft) {
         deck.set(cardsLeft, false, localizer.getMessage("lblWinstonDeckCount", cardsLeft));
     }
@@ -97,6 +102,8 @@ public class VWinstonPiles extends JPanel {
         private int size;
         private boolean evaluated;
         private String caption = "";
+        private long flashStart;
+        private boolean flashTaken;
 
         Tile() {
             setOpaque(false);
@@ -106,6 +113,19 @@ public class VWinstonPiles extends JPanel {
         void setCaption(final String caption0) {
             caption = caption0;
             repaint();
+        }
+
+        void flash(final boolean taken) {
+            flashTaken = taken;
+            flashStart = System.currentTimeMillis();
+            final javax.swing.Timer timer = new javax.swing.Timer(40, null);
+            timer.addActionListener(e -> {
+                repaint();
+                if (System.currentTimeMillis() - flashStart > 600) {
+                    timer.stop();
+                }
+            });
+            timer.start();
         }
 
         void set(final int size0, final boolean evaluated0, final String caption0) {
@@ -145,6 +165,12 @@ public class VWinstonPiles extends JPanel {
                 g.setStroke(new BasicStroke(3f));
                 g.setColor(new Color(240, 190, 40));
                 g.drawRoundRect(2, 2, getWidth() - 5, getHeight() - 5, 10, 10);
+            }
+            final long age = System.currentTimeMillis() - flashStart;
+            if (flashStart != 0 && age < 600) {
+                final float alpha = 0.6f * (1f - age / 600f);
+                g.setColor(flashTaken ? new Color(0.1f, 0.75f, 0.2f, alpha) : new Color(0.85f, 0.15f, 0.15f, alpha));
+                g.fillRoundRect(2, 2, getWidth() - 4, getHeight() - 4, 10, 10);
             }
             g.dispose();
         }

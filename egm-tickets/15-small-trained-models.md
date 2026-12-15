@@ -1,4 +1,6 @@
-# Ticket 15: Small trained models for drafting, deck building and dueling
+# Ticket 15: AI training infrastructure (data collection, reinforcement learning, selectable AI)
+
+**Scope change, 2026-12-15:** this ticket is now the shared infrastructure only. The models themselves moved to ticket 17 (drafting), ticket 18 (deck building) and ticket 19 (dueling). The infrastructure covers: (1) collecting training data as compact, forward-compatible game logs, (2) reinforcement learning infrastructure (headless runners, a league, paired seeds, gauntlets, evaluation), and (3) plugging a custom AI into the settings, with a fallback to the current AI. Draft picking and deck building have priority over dueling. The text below is the original concept and is partly out of date. The first brainstorm's findings are in `concepts_brief.md` (in the brainstorm workspace); they apply mostly to duelling and are carried into ticket 19.
 
 Run `/egm:egm-brainstorm` with the following concept. This ticket is independent of tickets 01 to 14. It touches the same AI classes as tickets 03 and 07, so read those first if they are done.
 

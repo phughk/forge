@@ -2,7 +2,11 @@ package forge.screens.limited;
 
 import com.badlogic.gdx.utils.Align;
 
+import com.badlogic.gdx.graphics.Color;
+
 import forge.Forge;
+import forge.Graphics;
+import forge.toolbox.FDisplayObject;
 import forge.assets.FSkinFont;
 import forge.deck.Deck;
 import forge.deck.DeckGroup;
@@ -19,11 +23,9 @@ import forge.model.FModel;
 import forge.screens.FScreen;
 import forge.toolbox.FLabel;
 import forge.toolbox.FOptionPane;
-import forge.toolbox.FTextArea;
 import forge.util.ItemPool;
 import forge.util.Utils;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -35,7 +37,7 @@ import java.util.function.Consumer;
  */
 public class WinstonDraftScreen extends FScreen implements WinstonDraftView {
     private static final float PADDING = Utils.scale(5);
-    private static final int LOG_LINES = 4;
+    private static final long FLASH_MILLIS = 600;
 
     private final float controlHeight = Utils.AVG_FINGER_HEIGHT * 0.7f;
     private final FSkinFont font = FSkinFont.get(12);
@@ -51,8 +53,7 @@ public class WinstonDraftScreen extends FScreen implements WinstonDraftView {
     private final FLabel btnPass = add(new FLabel.ButtonBuilder().font(font)
             .text(Forge.getLocalizer().getMessage("lblWinstonPass")).command(e -> session.controller().onPass()).build());
     private final CardManager pileList = add(new CardManager(false));
-    private final FTextArea txtLog = add(new FTextArea(false));
-    private final List<String> logLines = new ArrayList<>();
+    private final Flash[] flashes = new Flash[3];
 
     private boolean started;
     private boolean saved;
@@ -61,12 +62,12 @@ public class WinstonDraftScreen extends FScreen implements WinstonDraftView {
         super(Forge.getLocalizer().getMessage("lblWinston"));
         for (int i = 0; i < pileTiles.length; i++) {
             pileTiles[i] = add(new FLabel.Builder().font(font).align(Align.center).opaque().selectable().build());
+            flashes[i] = add(new Flash());
         }
         session = WinstonSession.create(plan, this, FThreads::invokeInEdtLater,
                 (key, args) -> Forge.getLocalizer().getMessage(key, args), seed, WinstonSession.DEFAULT_PAUSE_MILLIS);
         controller = session.controller();
         pileList.setup(ItemManagerConfig.DRAFT_PACK);
-        txtLog.setFont(font);
         btnTake.setEnabled(false);
         btnPass.setEnabled(false);
     }
@@ -112,6 +113,7 @@ public class WinstonDraftScreen extends FScreen implements WinstonDraftView {
         final float tileH = controlHeight * 1.4f;
         for (int i = 0; i < pileTiles.length; i++) {
             pileTiles[i].setBounds(x + i * (tileW + PADDING), y, tileW, tileH);
+            flashes[i].setBounds(x + i * (tileW + PADDING), y, tileW, tileH);
         }
         deckTile.setBounds(x + 3 * (tileW + PADDING), y, tileW, tileH);
         y += tileH + PADDING;
@@ -122,9 +124,7 @@ public class WinstonDraftScreen extends FScreen implements WinstonDraftView {
         lblStatus.setBounds(x, y, w - 2 * buttonW - 2 * PADDING, controlHeight);
         y += controlHeight + PADDING;
 
-        final float logH = font.getLineHeight() * LOG_LINES + 2 * PADDING;
-        pileList.setBounds(x, y, w, Math.max(0, startY + height - y - logH - 2 * PADDING));
-        txtLog.setBounds(x, startY + height - logH - PADDING, w, logH);
+        pileList.setBounds(x, y, w, Math.max(0, startY + height - y - PADDING));
     }
 
     // ---- WinstonDraftView (called on the UI thread)
@@ -154,12 +154,12 @@ public class WinstonDraftScreen extends FScreen implements WinstonDraftView {
 
     @Override
     public void showLogLine(final String line) {
-        // Newest first: the text area shows from its top, so the latest event is always visible.
-        logLines.add(0, line);
-        while (logLines.size() > LOG_LINES) {
-            logLines.remove(logLines.size() - 1);
-        }
-        txtLog.setText(String.join("\n", logLines));
+        // The piles flash instead of a log.
+    }
+
+    @Override
+    public void flashPile(final int pile, final boolean taken) {
+        flashes[pile].start(taken);
     }
 
     @Override
@@ -211,5 +211,27 @@ public class WinstonDraftScreen extends FScreen implements WinstonDraftView {
         final DeckGroup finished = controller.finishedGroup(name, human);
         FModel.getDecks().getWinston().add(finished);
         Forge.openScreen(new FDeckEditor(FDeckEditor.EditorConfigWinston, finished));
+    }
+
+    /** A colour laid over a pile tile that fades out: green when the AI took the pile, red when it passed. */
+    private static final class Flash extends FDisplayObject {
+        private long startedAt;
+        private boolean taken;
+
+        void start(final boolean taken0) {
+            taken = taken0;
+            startedAt = System.currentTimeMillis();
+        }
+
+        @Override
+        public void draw(final Graphics g) {
+            final long age = System.currentTimeMillis() - startedAt;
+            if (startedAt == 0 || age >= FLASH_MILLIS) {
+                return;
+            }
+            final float alpha = 0.7f * (1f - (float) age / FLASH_MILLIS);
+            g.fillRect(taken ? new Color(0.1f, 0.75f, 0.2f, alpha) : new Color(0.85f, 0.15f, 0.15f, alpha),
+                    0, 0, getWidth(), getHeight());
+        }
     }
 }
