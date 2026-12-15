@@ -76,10 +76,6 @@ Need help? Join our vibrant Discord community!
 
 ---
 
-## 🤝 Contributing to Forge
-We love community contributions! Interested in helping? Check out our [Contributing Guidelines](CONTRIBUTING.md) for details on how to get started.
-
----
 
 ## ℹ️ About Forge
 Forge aims to deliver an immersive and customizable Magic: The Gathering experience for fans around the world. 
