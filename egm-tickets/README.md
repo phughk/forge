@@ -7,7 +7,6 @@ The tickets come from one large request that was split because it covers several
 | # | Ticket | Why this position |
 |---|--------|-------------------|
 | 01 | [Draft setup flow](01-draft-setup-flow.md) | Every mode needs it, and it is the stated main annoyance |
-| 02 | [Winston pile UI](02-winston-pile-ui.md) | Concrete, visual, and self-contained |
 | 03 | [Winston AI pacing and visibility](03-winston-ai-pacing.md) | Depends on the pile UI |
 | 04 | [Shared draft-mode structure](04-draft-mode-framework.md) | Decide after seeing what Winston needed |
 | 05 | [Grid draft](05-grid-draft.md) | New mode |
@@ -19,6 +18,7 @@ The tickets come from one large request that was split because it covers several
 | 13 | [Mobile setup screen](13-mobile-setup-screen.md) | Tabled from 01; desktop ships first |
 | 14 | [Network, Quest and Adventure callers](14-network-quest-adventure-callers.md) | Tabled from 01; old factories stay as adapters until then |
 | 15 | [Small trained models](15-small-trained-models.md) | Independent of 01 to 14; touches the same AI classes as 03 and 07 |
+| 16 | [Draft match modes](16-draft-match-modes.md) | Gauntlet, free-for-all and Two-Headed Giant after any draft; after the Winston design |
 
 Tickets 08 and 09 are raw notes, not yet written as prompts.
 

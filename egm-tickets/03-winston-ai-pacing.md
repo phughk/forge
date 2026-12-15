@@ -1,6 +1,6 @@
 # Ticket 03: Winston AI turn pacing and visibility
 
-Run `/egm:egm-brainstorm` with the following concept. Finish ticket 02 first.
+Run `/egm:egm-brainstorm` with the following concept. The Winston pile UI (the old ticket 02) is designed in `docs/designs/winston-draft.md`; read it first.
 
 ## Concept
 
@@ -15,7 +15,7 @@ In Winston draft I want to see what the AI is doing at every step. Today the AI 
 
 - `forge-gui/src/main/java/forge/gamemodes/limited/WinstonDraftAI.java`
 - `WinstonDraft.java`
-- The UI controller from ticket 02.
+- The `WinstonDraftController` and the event stream from `docs/designs/winston-draft.md`.
 - `huig_finetune_winston.py` and `llm_spec/` in the repo root appear to hold earlier Winston AI work. Read them before deciding anything about AI behavior.
 
 ## Questions to drill into
@@ -30,3 +30,7 @@ In Winston draft I want to see what the AI is doing at every step. Today the AI 
 
 - Putting sleeps in the engine thread makes testing slow and freezes the UI. The pacing should live in the presentation layer.
 - A step-by-step replay and a live animation are two different designs.
+
+## Status
+
+The Winston brainstorm (2026-12-15, `concepts_brief.md`) settled the interface: the engine returns events (counts and pile numbers, no card identities for opponents) and each screen replays them at its own pace, so pacing is a view change. Decisions on AI seats are in ticket 15.

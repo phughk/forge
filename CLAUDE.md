@@ -15,3 +15,7 @@ Both screens show the same setup (pod size, mixed set and cube pack rows, pick c
 - Adventure classic: `NewDraftScreen.SetupPane` (libGDX), started from `NewDraftScreen.startDraft`.
 
 Put logic in the controller or the model (`forge.gamemodes.limited.setup`, no Swing or libGDX imports) and keep the two views thin, so a change lands on both screens. When testing a draft change in the app, check which jar you launch.
+
+## Documentation
+
+Draw diagrams in markdown files (docs, designs, tickets) as mermaid code blocks (a fenced block starting with `mermaid`), not as ASCII art. Use `flowchart`, `sequenceDiagram` or `stateDiagram-v2` as fits.
