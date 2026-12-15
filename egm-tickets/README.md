@@ -18,6 +18,7 @@ The tickets come from one large request that was split because it covers several
 | 12 | [Pod size and mixed rows](12-pod-size-and-mixed-rows.md) | Tabled from 01; do with or right after 01 |
 | 13 | [Mobile setup screen](13-mobile-setup-screen.md) | Tabled from 01; desktop ships first |
 | 14 | [Network, Quest and Adventure callers](14-network-quest-adventure-callers.md) | Tabled from 01; old factories stay as adapters until then |
+| 15 | [Small trained models](15-small-trained-models.md) | Independent of 01 to 14; touches the same AI classes as 03 and 07 |
 
 Tickets 08 and 09 are raw notes, not yet written as prompts.
 
