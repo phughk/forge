@@ -35,7 +35,7 @@ The rule that matters most: game-mode logic goes in `forge-gui` behind interface
 
 Other directories: `forge-launcher` and `forge-installer` (distribution), `forge-lda`, `forge-scryfall-uuid-map` (tooling), `adventure-editor`, `docs/` (wiki sources, synced to the GitHub wiki), `egm-tickets/` (ordered work tickets for the draft overhaul; see its `README.md`).
 
-## Project conventions (from CONTRIBUTING.md)
+## Project conventions
 
 - Keep changes small and single-purpose, reuse existing code before adding parallel systems, and fix root causes.
 - Keep code comments short and about non-obvious constraints only. Don't describe the change in a comment.
