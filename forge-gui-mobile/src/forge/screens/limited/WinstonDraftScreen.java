@@ -154,9 +154,10 @@ public class WinstonDraftScreen extends FScreen implements WinstonDraftView {
 
     @Override
     public void showLogLine(final String line) {
-        logLines.add(line);
+        // Newest first: the text area shows from its top, so the latest event is always visible.
+        logLines.add(0, line);
         while (logLines.size() > LOG_LINES) {
-            logLines.remove(0);
+            logLines.remove(logLines.size() - 1);
         }
         txtLog.setText(String.join("\n", logLines));
     }
