@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Forge is a Java Magic: The Gathering rules engine (a fork of Card-Forge/forge). Remotes: `upstream` is Card-Forge, `origin` is the user's fork. `master` mirrors `upstream/master`; the user's own work lives on `master-edit`.
+Forge is a Java Magic: The Gathering rules engine (a fork of Card-Forge/forge). Remotes: `upstream` is Card-Forge, `origin` is the user's fork.
 
 ## Build and test
 
@@ -78,7 +78,3 @@ Draw diagrams in markdown files (docs, designs, tickets) as mermaid code blocks 
 - If the content is still needed, move it to its home, usually `docs/designs/<name>.md` or the matching ticket in `egm-tickets/`, and delete the working file.
 - If it is no longer needed, delete it. Do not commit it from the repository root.
 - `concepts_brief*.md` and `design_draft*.md` are in `.gitignore`, so a stray copy is not committed by accident.
-
-## Branches
-
-`master-edit` is the primary branch for edits in this repository. Merge every commit into it, from any branch or worktree, so nothing is lost. Do not leave work only on a feature branch or a worktree branch.
