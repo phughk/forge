@@ -108,3 +108,7 @@ forge-gui-ios/robovm.properties
 # iOS pipeline work dirs and JvmDowngrader cache
 /tmp/
 /.jvmdg/
+
+# EGM brainstorm and draft working files (move to docs/designs or egm-tickets, or delete)
+concepts_brief*.md
+design_draft*.md

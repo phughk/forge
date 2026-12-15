@@ -57,4 +57,4 @@ Candidate designs from the original ticket:
 
 Feature parity: Java should be the only feature extractor, logs carry the extracted tensors, and a golden test checks exported weights give the same output in Java and PyTorch on fixed inputs within a tolerance (about 1e-5).
 
-The full first-session brief (duel findings, hybrid-search idea, difficulty slider, 4-player fallback) is `concepts_brief_duel_models.md` in the brainstorm workspace and may not be in the repo. The key points are the sections above.
+The first-session duel findings are in the sections above (decision table, speed, teacher noise, rollouts, hidden information, timeouts, multiplayer).

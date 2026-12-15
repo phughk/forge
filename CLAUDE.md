@@ -29,3 +29,15 @@ Design: `docs/designs/winston-draft.md`.
 ## Documentation
 
 Draw diagrams in markdown files (docs, designs, tickets) as mermaid code blocks (a fenced block starting with `mermaid`), not as ASCII art. Use `flowchart`, `sequenceDiagram` or `stateDiagram-v2` as fits.
+
+## Brainstorm and draft files
+
+`/egm:egm-brainstorm` writes `concepts_brief.md` and `/egm:egm-draft` writes `design_draft.md` into the working directory. They are working files, not deliverables. When committing, check for them:
+
+- If the content is still needed, move it to its home, usually `docs/designs/<name>.md` or the matching ticket in `egm-tickets/`, and delete the working file.
+- If it is no longer needed, delete it. Do not commit it from the repository root.
+- `concepts_brief*.md` and `design_draft*.md` are in `.gitignore`, so a stray copy is not committed by accident.
+
+## Branches
+
+`master-edit` is the primary branch for edits in this repository. Merge every commit into it, from any branch or worktree, so nothing is lost. Do not leave work only on a feature branch or a worktree branch.
