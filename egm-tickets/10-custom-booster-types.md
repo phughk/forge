@@ -35,3 +35,7 @@ Ticket 01 lets a pack row use a set-defined booster (play, draft, set, collector
 - A slot filter is a feature a small group will use. Is it worth a new file format that needs versioning forever?
 - `SealedTemplate.equals` and `hashCode` call `name.equals` and `name.hashCode`, and the generic templates have a null name. Storing templates in a map or set throws.
 - Partial Scryfall support gives packs that look right and are wrong. How are unsupported keys made loud?
+
+## Status
+
+Partly covered by `docs/designs/draft-setup-flow.md`: named booster types (`BoosterType=`) ship there. Moved into this ticket from the design: exact matching of cards to overlapping slots for stock cubes. The first release ships a "scarcest slot first" draw that can report a failure a full matching would avoid, and a `Problem` record `(row, slot, needed, available, warning, fix)` whose shape this ticket must not change.

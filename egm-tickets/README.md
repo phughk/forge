@@ -53,3 +53,7 @@ Desktop (Swing), `forge-gui-desktop/src/main/java/forge/screens/`:
 
 Mobile (libGDX), `forge-gui-mobile/src/forge/screens/limited/`:
 `NewDraftScreen`, `DraftingProcessScreen`, `NetworkDraftingProcessScreen`.
+
+## Status
+
+Ticket 01 is designed in `docs/designs/draft-setup-flow.md`, which also covers parts of tickets 10, 11 and 12. Ticket 14 gains two items from it. See each ticket's Status section.

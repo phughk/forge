@@ -31,3 +31,7 @@ Ticket 01 replaces the pool-type chooser with a setup screen that builds packs f
 
 - About 14 files reference `LimitedPoolType`. A change that touches all of them is hard to review. Split it by caller.
 - Multiplayer regressions are hard to test without a second client.
+
+## Status
+
+`docs/designs/draft-setup-flow.md` leaves these callers unchanged. Two items now belong here: the network event still carries `DoublePick`, so its tag, view and `NetworkEventView.serialVersionUID` move to `PickRule` in this ticket (with `DraftPicksSelector` and `CLobby`); and the static factory `BoosterDraft.createDraft(LimitedPoolType, CardBlock, String[], Integer)` ignores the caller's `numPlayers` when it differs from the recommended pod size (it calls `setPodSize(getRecommendedPodSize())`).

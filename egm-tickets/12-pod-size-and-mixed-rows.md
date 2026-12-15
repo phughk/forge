@@ -30,3 +30,7 @@ When all packs come from one set, the draft takes its pod size (and double-pick 
 ## Likely objections to prepare for
 
 - Static globals are read by AI deck building. Moving them to the draft object touches every reader. List the readers first.
+
+## Status
+
+Covered by `docs/designs/draft-setup-flow.md`: pod size 2 to 8 as a field with a default and a one-line note when it changes, the land set and rankings rule, and mixed set and cube rows (up to 12). Check the design before reopening any of the decisions above.

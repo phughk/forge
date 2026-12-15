@@ -33,3 +33,7 @@ Starting a draft in Forge takes several separate decisions across clunky screens
 - Existing code may already support custom slot counts through `CustomLimited`; the gap could be UI only.
 - Adding options often makes the flow slower for the common case. How does the default path stay at one or two clicks?
 - Saved presets add a file format that needs versioning.
+
+## Status
+
+Designed in `docs/designs/draft-setup-flow.md` (reviewed, not yet implemented). It covers the setup panel in the Draft submenu, pack rows of sets and cubes, pod size 2 to 8, a pick count of 1 to 4 or `FirstPick` per row, and named booster types (`BoosterType=`) in 33 edition files. Tickets 10, 11, 12 and 14 keep what the design leaves out; see each ticket's Status section.
