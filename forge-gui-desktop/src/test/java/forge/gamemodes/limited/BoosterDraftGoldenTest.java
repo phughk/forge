@@ -62,6 +62,16 @@ public class BoosterDraftGoldenTest {
         return new UnOpenedProduct(template).get().size();
     }
 
+    /** Prints how long the old path takes to open the default three rounds, for the pull request. */
+    @Test
+    public void timeTheOldPathBuild() {
+        for (int run = 0; run < 3; run++) {
+            long start = System.nanoTime();
+            build("TRK", 3, 8);
+            System.out.println("[TIMING] old path TRK 3 packs x pod 8: " + (System.nanoTime() - start) / 1_000_000 + " ms");
+        }
+    }
+
     @Test
     public void packSizes() {
         assertEquals(packSize("TRK"), 14);
