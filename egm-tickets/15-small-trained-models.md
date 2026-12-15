@@ -86,4 +86,4 @@ The Winston draft design (see `concepts_brief.md` and, once written, `docs/desig
 
 ## Status
 
-Not started.
+Not started. The Winston seam exists (`docs/designs/winston-draft.md`): `PileChooser` decides take or pass from a `PileView`, a `PickTracker` and the seat's pool, and `HeuristicPileChooser` is the baseline to beat.

@@ -32,4 +32,4 @@ After a draft, the player plays a match with the deck they built against the AI 
 
 ## Status
 
-Not started. Raised during the Winston draft brainstorm (2026-12-15).
+Not started. Raised during the Winston draft brainstorm (2026-12-15). Winston saves one AI deck per other seat (`WinstonDraftController.finishedGroup`), so a free-for-all or Two-Headed Giant match can use the same deck group; today only the gauntlet is wired.

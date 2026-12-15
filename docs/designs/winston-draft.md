@@ -3,6 +3,7 @@
 *   **Author:** Hugh Kaznowski
 *   **Status:** Draft
 *   **Date:** 2026-12-15
+*   **Implementation notes:** the code differs from the plan in three places. `SeatPool` was dropped, so `PileChooser.take` takes the pool as a `List<PaperCard>`. The engine and controller tests are in `forge-gui-desktop` (`*Test`, real cards from the shipped cube), not `forge-gui`, because a pile of fake cards cannot be built without the card database. `WinstonSession` (new) creates the game, the AI seats, the worker thread and the controller for both screens. On desktop the pile panel sits above the card list through a new `VCardCatalog.setExtra`, not as a separate docked view.
 
 --------------------------------------------------------------------------------
 

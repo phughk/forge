@@ -34,3 +34,5 @@ In Winston draft I want to see what the AI is doing at every step. Today the AI 
 ## Status
 
 The Winston brainstorm (2026-12-15, `concepts_brief.md`) settled the interface: the engine returns events (counts and pile numbers, no card identities for opponents) and each screen replays them at its own pace, so pacing is a view change. Decisions on AI seats are in ticket 15.
+
+Implemented (2026-12-15, `docs/designs/winston-draft.md`): `WinstonRunner` takes a `pauseMillis` before each AI turn and `WinstonSession.DEFAULT_PAUSE_MILLIS` is 700. What is left for this ticket: make the pause a setting, and add skip and speed controls to both screens.

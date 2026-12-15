@@ -16,6 +16,16 @@ Both screens show the same setup (pod size, mixed set and cube pack rows, pick c
 
 Put logic in the controller or the model (`forge.gamemodes.limited.setup`, no Swing or libGDX imports) and keep the two views thin, so a change lands on both screens. When testing a draft change in the app, check which jar you launch.
 
+Winston draft is on both screens too, from the same shared pieces:
+
+| Part | Where |
+| --- | --- |
+| Setup (pack rows, pod 2 to 8, no picks) | `WinstonSetup` and `WinstonSetupController` in `forge-gui`, over the shared `PackRows`; the desktop screen is `VSubmenuWinston` with `VDraftSetupPanel`, adventure classic is `NewWinstonScreen` with `DraftSetupPane` |
+| Rules and AI seats | `forge.gamemodes.limited.winston` in `forge-gui`: `WinstonGame`, `WinstonRunner`, `WinstonSession` |
+| Draft table | `WinstonDraftController` in `forge-gui` drives a `WinstonDraftView`: `CEditorWinstonProcess` and `VWinstonPiles` on desktop, `WinstonDraftScreen` on adventure classic |
+
+Design: `docs/designs/winston-draft.md`.
+
 ## Documentation
 
 Draw diagrams in markdown files (docs, designs, tickets) as mermaid code blocks (a fenced block starting with `mermaid`), not as ASCII art. Use `flowchart`, `sequenceDiagram` or `stateDiagram-v2` as fits.
