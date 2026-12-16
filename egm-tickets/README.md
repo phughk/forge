@@ -22,6 +22,9 @@ The tickets come from one large request that was split because it covers several
 | 17 | [Draft AI models](17-draft-ai-models.md) | First model ticket. Needs 15 |
 | 18 | [Deck-building AI models](18-deck-building-ai-models.md) | Needs 15, and shares decisions with 17 |
 | 19 | [Duel AI models](19-duel-ai-models.md) | Lower priority. Needs 15 |
+| 20 | [Draft seat seam](20-draft-seat-seam.md) | Work ticket. Done first: lets any draft seat be an AI, per seat. Part of 15 |
+| 21 | [Training determinism](21-training-determinism.md) | Nice to have. Gates golden-log tests |
+| 22 | [Headless throughput](22-headless-throughput.md) | Deferred until 15 has a runner |
 
 Tickets 08 and 09 are raw notes, not yet written as prompts.
 
